@@ -12163,31 +12163,21 @@ L_A00B:
 	call despachador		;a01c
 
 ; ----------------------------------------------------------------------
-; DATOS sin_rom_A01F: 1 bytes que no salen de la ROM de Nemesis (ni un trozo
-;   de 16 bytes en comun)
-;   0xa01f..0xa020  (1 bytes)
-DATA_sin_rom_A01F:
-	defb 031h	; a01f
-
-; ======================================================================
-; CODIGO 0xa020..0xa02a  (10 bytes)
-; ======================================================================
-
-
-L_A020:
-	and b			;a020
-	ld (032a0h),a		;a021
-	and b			;a024
-	ld l,e			;a025   ; DISCO: cambia en datos tabla_del_despachador_9F97; en el cartucho, `ret / ld a,(0ec1ah) / and a`
-	and b			;a026
-	ld (001a0h),a		;a027
+; DATOS tabla_del_despachador_A01C: Cinco palabras pegadas detras del `call
+;   despachador` de 0xA01C: 0xA031, 0xA032, 0xA032, 0xA06B, 0xA032. DISCO: la
+;   tabla_del_despachador_9F97 del cartucho (0x9FAC, 0x9FAD, 0x9FAD, 0x9FE6,
+;   0x9FAD) con las cinco direcciones corridas 0x85, como el codigo al que
+;   apuntan
+;   0xa01f..0xa029  (10 bytes)
+DATA_tabla_del_despachador_A01C:
+	defw 0a031h,0a032h,0a032h,0a06bh,0a032h	; a01f	DISCO: las cinco de la tabla del cartucho (0x9F9A), corridas 0x85
 
 ; ----------------------------------------------------------------------
-; DATOS tabla_9FA4 (tramo): Ocho bytes que 0x9F90 del cartucho mete en BC con
-;   `ld bc,0xA029`.
-;   0xa02a..0xa031  (7 bytes)  de 0xa029..0xa031 (8 bytes)
-DATA_tabla_9FA4_A02A:
-	defb 010h,000h,0ddh,009h,0c1h,010h,0e3h	; a02a
+; DATOS tabla_9FA4: Ocho bytes que 0x9F90 del cartucho mete en BC con `ld
+;   bc,0xA029`.
+;   0xa029..0xa031  (8 bytes)
+DATA_tabla_9FA4:
+	defb 001h,010h,000h,0ddh,009h,0c1h,010h,0e3h	; a029  ........
 
 ; ======================================================================
 ; CODIGO 0xa031..0xa119  (232 bytes)

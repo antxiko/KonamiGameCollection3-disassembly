@@ -8,7 +8,7 @@ Time Pilot y Nemesis. Nemesis viene dos veces: entero en la RAM del cartucho de 
 de RAM, leyendo del disco lo de cada fase.
 
 - Los **26 módulos** se reensamblan byte a byte y con ellos sale **el disco entero** (`make verify`, sha1).
-- **53.530 instrucciones**, el 34,5 % comentadas; lo nuevo del disco, al 40 % o más por módulo, sin rutinas flojas y
+- **53.524 instrucciones**, el 34,5 % comentadas; lo nuevo del disco, al 40 % o más por módulo, sin rutinas flojas y
   sin datos sin identificar; los juegos y el código de Nemesis llevado a otro sitio, no por debajo del listado de su
   cartucho en la serie.
 - Cada juego comparado con su cartucho: cada byte que cambia, explicado.

@@ -3914,7 +3914,6 @@ D 0x812F 0x813D sin_rom_812F  14 bytes que no salen de la ROM de Nemesis (ni un 
 D 0x8143 0x814D sin_rom_8143  10 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
 D 0x87A9 0x87B1 sin_rom_87A9  8 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
 D 0x887E 0x888A sin_rom_887E  12 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
-D 0xA01F 0xA020 sin_rom_A01F  1 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
 D 0xA119 0xA125 sin_rom_A119  12 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
 D 0x5188 0x5224 tabla_musicas_scc  78 punteros, uno por musica SCC (A and 0x7F, desde la 1), a su cabecera: la tabla que usa la peticion de este banco (0x495C: ld hl,0x5186 + 2A); la del motor de la RAM (0x4E01) lleva las mismas cabeceras en otro sitio
 D 0x5224 0x549A cabeceras_musicas_scc  las cabeceras de las musicas SCC (18 bytes cada una: canales, prioridad y una direccion por canal), las de las 78 musicas, iguales a las del motor de la RAM (0x4E9F) en 77 (la 0xCE no); el bloque mide 0x276 bytes y el de la RAM 0x1E2; sus direcciones apuntan a las partituras de la RAM (0x6510-0xBE85)
@@ -4612,7 +4611,6 @@ C 0x9FA9 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apunt
 C 0x9FD2 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
 C 0x9FF8 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Un bit del contador
 C 0xA00B DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
-C 0xA025 DISCO: cambia en datos tabla_del_despachador_9F97; en el cartucho, `ret / ld a,(0ec1ah) / and a`
 C 0xA032 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | 0xCC1A: esto solo se hace en el paso de borrado
 C 0xA04B DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
 C 0xA083 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
@@ -4800,3 +4798,7 @@ C 0xBE5A DISCO: la misma instruccion que en la ROM, con otra direccion (lo apunt
 C 0xBEB2 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
 C 0xBED3 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
 C 0xBEEB DISCO: datos distintos del cartucho (datos relleno) (desde 0xBEEB, 277 bytes)
+# --- A MANO: la tabla tras el call despachador de 0xA01C (antes la tapaba una semilla del menu, 0xA020, que no era del juego) ---
+D 0xA01F 0xA029 tabla_del_despachador_A01C  Cinco palabras pegadas detras del `call despachador` de 0xA01C: 0xA031, 0xA032, 0xA032, 0xA06B, 0xA032. DISCO: la tabla_del_despachador_9F97 del cartucho (0x9FAC, 0x9FAD, 0x9FAD, 0x9FE6, 0x9FAD) con las cinco direcciones corridas 0x85, como el codigo al que apuntan
+F 0xA01F w5
+C 0xA01F DISCO: las cinco de la tabla del cartucho (0x9F9A), corridas 0x85

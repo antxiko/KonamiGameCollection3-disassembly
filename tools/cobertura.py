@@ -122,7 +122,9 @@ def ejecuta(nombre):
     for m, s0, n, org in mods:
         if m.startswith("gancho"):
             continue
-        pcs = por_modulo[m] if m.startswith("scc") else por_modulo[None]
+        # los juegos no se ejecutan aqui (la carga para al saltar a ellos): lo que pasa por sus direcciones es
+        # otro modulo (el de graficos del menu, en 0xA000, cae dentro de los juegos de 32 KB)
+        pcs = por_modulo[m] if m.startswith("scc") else set() if m.startswith("juego") else por_modulo[None]
         dentro = sorted(p for p in pcs if org <= p < org + n * 512)
         with open(os.path.join(SRC, "%s_%s.ejecutado" % (nombre, m)), "w") as f:
             f.write("# tools/cobertura.py: cada direccion donde empezo una instruccion (no editar a mano)\n")

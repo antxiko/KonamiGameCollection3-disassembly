@@ -8,7 +8,7 @@ Pilot and Nemesis. Nemesis comes twice: whole in the SCC sound cartridge's RAM, 
 reading each stage from the disk.
 
 - The **26 modules** reassemble byte for byte and rebuild **the whole disk** (`make verify`, sha1).
-- **53,530 instructions**, 34.5% commented; what is new on the disk, 40% or more per module, with no weak routines
+- **53,524 instructions**, 34.5% commented; what is new on the disk, 40% or more per module, with no weak routines
   and no unidentified data; the games and the Nemesis code moved elsewhere, no less than their cartridge's listing
   in the series.
 - Every game compared with its cartridge: every byte that changes, explained.
