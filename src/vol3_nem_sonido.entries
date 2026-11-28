@@ -1,0 +1,3 @@
+# a mano: lo que llama el Nemesis del disco
+0xAC00   # pedir un sonido (jp 0xAC00 de 0x40A0 del juego)
+0xACCC   # un cuadro del motor (call 0xACCC de la interrupcion, 0xD335)

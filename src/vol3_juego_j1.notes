@@ -1,0 +1,1314 @@
+# --- HEREDADO (hereda_notas.py) de CART: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x4016 HL_MAS_A  HL = HL + A, sin signo
+L 0x401B DE_MAS_A  DE = DE + A, sin signo
+C 0x4026 Dos bytes por entrada
+L 0x4026 DESPACHA  Salta a la entrada A de la tabla que va PEGADA detras del `call`
+C 0x4027 El `pop` no deshace la llamada: coge la direccion de retorno para usarla como base de la tabla. Por eso la tabla va pegada detras del `call` y por eso no se vuelve nunca aqui
+C 0x402F Y se salta a la rutina, sin `call`: lo que quede en la pila manda al `ret`
+C 0x4030 El byte de HL se aparta en C mientras entra el de DE
+L 0x4030 INTERCAMBIA  Cambia entre si los B bytes de HL y los de DE
+C 0x403A C = 0x00, asi que el `and c` de 0x404C deja siempre 0
+L 0x403A BORRA_DIBUJO  Recorre el dibujo de HL escribiendo CEROS: lo borra
+C 0x403E C = 0xFF, asi que el `and c` de 0x404C deja el byte tal cual
+L 0x403E PINTA_DIBUJO  Vuelca el dibujo de HL en la VRAM
+C 0x4040 Los dos primeros bytes del tramo son la direccion de la VRAM
+L 0x4040 PINTA_TRAMO  Toma del flujo la direccion de VRAM y va soltando bytes
+L 0x4044 PINTA_SIGUIENTE_BYTE  
+L 0x4053 INIT  Deja la maquina lista y se queda quieto: todo pasa en la interrupcion
+C 0x4062 El cero que se propaga por toda la RAM
+C 0x4066 C3 = jp; el gancho H.KEYI queda como `jp 0xC800`
+C 0x406B La direccion de la rutina de interrupcion
+C 0x4088 Y aqui se queda para siempre. El hilo principal no hace nada mas
+L 0x4088 AQUI_SE_QUEDA  
+L 0x408A VPOKE_HL  Escribe A en la VRAM HL, dejando DE como estaba
+L 0x4090 VPEEK_HL  Lee en A el byte de la VRAM HL
+L 0x4096 MONTA_PANTALLA_TITULO  Pinta el rotulo, los colores y los tiles de la pantalla del titulo
+C 0x409C VRAM 0x2787 y de nueve en nueve: siete retoques sueltos en los patrones
+C 0x40A0 Un byte por retoque
+C 0x40A4 Siete retoques
+L 0x40A6 RETOCA_LOS_PATRONES  
+C 0x40A9 Y de nueve en nueve bytes en la VRAM
+C 0x40AF Ocho bytes a la VRAM 0x6030: un tile del tercio de abajo
+C 0x40BA 0x4490 y 0x4510 son direcciones de la VRAM, no de la ROM: la tabla de color
+C 0x40D1 VRAM 0x0408, 0x30 bytes del color 2
+L 0x40E1 MONTA_EL_MAPA  Construye en 0xE660 y siguientes el terreno de la fase
+C 0x40E3 0xE660 en adelante: doce tandas (C) de ocho bytes (B)
+L 0x40E8 LLENA_UNA_TANDA  
+C 0x40EA Ocho bytes iguales de golpe
+L 0x40EA LLENA_UN_BYTE  
+C 0x40EE Y cuando se acaban las doce tandas, fuera
+L 0x40FC SALTA_EL_CINCO  
+L 0x4101 SIGUIENTE_TANDA  
+C 0x4103 Y aqui se copia a 0xE5F8 la rutina que hace `ld (IX+A),B`
+L 0x4103 COPIA_LA_RUTINA_A_LA_RAM  
+C 0x410C Siete bytes, que es lo que ocupa la rutina
+C 0x4113 El primer dibujo, arriba
+C 0x4116 El suelo: el dibujo 0x453B en las dos paginas de abajo, 0xE8B6 y 0xEAB6
+C 0x4119 Y el mismo, mas abajo
+C 0x411F Entre los dos, el suelo raso
+C 0x4122 De 0xECBB a 0xECBC: un `ldir` que se copia a si mismo, otra vez
+C 0x4125 Y aqui empieza el TECHO: 0x14B bytes de relleno en 0xECBB para asentarlo
+C 0x412F El tercer dibujo
+C 0x413D Y el cuarto tramo, en la pagina de al lado
+C 0x414B Los dos ultimos dibujos
+C 0x4159 El buffer de 0xE800, cuatro tercios de 0xBA bytes
+L 0x415E LIMPIA_EL_BUFFER  
+C 0x4160 La pagina se llena de ceros de ocho en ocho
+L 0x4160 LIMPIA_UNA_PAGINA  
+C 0x4166 Dos `inc h`: de un tercio al siguiente
+C 0x4168 Y las cuatro pasadas que hay que dar
+L 0x416B MONTA_EL_TERRENO  Recorre la receta y va desplegando dibujos en el buffer
+L 0x4172 EL_SEGUNDO_RECORRIDO  
+C 0x4176 Los dos bits bajos de la receta dicen que clase de tramo es
+C 0x417A La clase 2 lleva una repeticion mas que las otras
+L 0x417F SIN_REPETICIONES  
+C 0x4182 0x0B y 0x07 de separacion entre uno y otro dentro del buffer
+L 0x4184 SEPARA_LAS_COPIAS  
+L 0x418B DESPLIEGA_ESTE_TRAMO  
+C 0x418D 0x4637 es DESPLIEGA por dentro, ya con el buffer y el dibujo puestos
+C 0x4193 Y la receta se recorre OTRA VEZ, ahora sobre 0xEEC2 y con el flujo de 0x45FA: el techo lleva su propio relieve, no es un espejo del suelo
+L 0x4197 EL_TERCER_RECORRIDO  
+C 0x41A0 El `scf` marca la diferencia entre los dos recorridos dentro de 0x4637
+L 0x41A7 PINTA_SEIS_VECES  El mismo flujo de HL, seis veces, bajando 0x10 en la VRAM cada vez
+L 0x41A9 PINTA_UNA_DE_LAS_SEIS  
+C 0x41AF 0x10 en la VRAM es una fila de ocho pixeles en la tabla de color
+C 0x4601 IX se queda apuntando cinco bytes mas alla del destino
+L 0x4601 DESPLIEGA  Escribe en el buffer de HL el dibujo comprimido de DE
+C 0x460A 0xFF cierra el dibujo
+C 0x460E 0x50 es un salto de linea: se vuelve arriba sin escribir nada
+L 0x461A DESPLIEGA_MEDIA_FICHA  
+C 0x461C El byte siguiente del dibujo, sin los tres bits bajos
+L 0x461C DESPLIEGA_UN_BYTE  
+C 0x4620 Cuatro `rra`: el nibble alto es el dibujo
+C 0x4624 `ld (IX+A),B` por la rutina de la RAM (ver 0x41B8): el Z80 no lo tiene
+L 0x4624 ESCRIBE_CON_LA_RUTINA_DE_LA_RAM  
+L 0x462E SIGUIENTE_COLUMNA  
+C 0x4630 Cinco por vuelta, que es el ancho de la ficha
+L 0x4637 DESPLIEGA_DESDE_AQUI  
+C 0x463E Los seis bits bajos son la cuenta
+L 0x463E SACA_LA_CUENTA  
+C 0x4642 C queda con la altura de la ficha
+C 0x4647 IX vuelve al principio del destino
+L 0x4647 VUELVE_AL_DESTINO  
+L 0x464E DESPLIEGA_UNA_FILA  
+L 0x464F DESPLIEGA_UNA_FICHA  
+C 0x4650 0xFF tambien cierra este tramo
+L 0x4650 DESPLIEGA_UN_PAR  
+C 0x4663 Dos veces `dec h`: el buffer sube de dos en dos paginas
+L 0x4667 DESPLIEGA_TERMINA  
+C 0x466C 0xE003 cuenta fotogramas y ademas es el indice del submodo (0x5135)
+L 0x466C UN_PASO  Cuenta el fotograma, elige el lector de mandos y despacha por el estado
+C 0x4670 El bit 6 de 0xE002 es que hay partida en curso
+C 0x4675 Jugando, 0x49B9: hacer parpadear el rotulo del jugador
+C 0x467A Y fuera de partida, leer las teclas del menu (0x4859)
+L 0x467D DESPACHA_POR_EL_ESTADO  
+C 0x4682 El estado 8 es el unico que se salta el `push`: su `ret` vuelve al llamador
+C 0x4684 Este `push` NO es para el despachador: 0x4026 saca su retorno con `pop` y termina en `jp (hl)`, asi que lo que queda encima de la pila es esta direccion y el `ret` de la rutina del estado aterriza en el lector de mandos
+L 0x4685 LLAMA_AL_DESPACHADOR  
+L 0x46A6 ESTADO_00_ARRANQUE  Sube los registros del VDP y deja la pantalla puesta
+C 0x46AF Y al estado siguiente por 0x471F
+C 0x46B1 El bit 0 de 0xE003 al carry: solo se mueve en los fotogramas pares
+L 0x46B1 ESTADO_01_LOGOTIPO  Sube el KONAMI grande una fila cada dos fotogramas
+C 0x46B6 Mientras SUBE_LOGOTIPO no diga que ha terminado, no se sigue
+C 0x46BA Y ya arriba, el rotulo VIDEO CARTRIDGE
+L 0x46C3 ESTADO_02_ESPERA  Descuenta 0xE004 y no hace nada mas
+L 0x46C8 ESTADO_03_PASA  Pasa de largo al estado siguiente
+L 0x46CA ESTADO_04_PANTALLA  Limpia y monta la pantalla del titulo
+C 0x46D0 Sin espera: A vale 0 y ese es el temporizador que pone 0x471C
+L 0x46D3 ESTADO_05_ESPERA  Otra espera por 0xE004
+L 0x46DA ESTADO_06_MENU  Monta el menu de PLAY SELECT
+L 0x46E2 ESTADO_09_VIDA_NUEVA  Descuenta una vida y anuncia de quien es el turno
+C 0x46E8 Una vida menos en el marcador del jugador activo
+C 0x46EC El bit 5 de 0xE002 dice si hay dos jugadores; con uno solo no se anuncia
+C 0x46F3 El rotulo PLAYER 1, que 0x47C7 convierte en PLAYER 2 si toca
+L 0x46FB ESPERA_DEL_ANUNCIO  
+L 0x46FE ESTADO_07_ELIGE  Espera a que el jugador elija en el menu
+C 0x4701 Hasta que 0xE00B no deja de ser cero, aqui se sigue
+L 0x4706 ELEGIDO_EL_MODO  
+L 0x4709 ESTADO_10_EMPIEZA  Borra el anuncio y suelta al jugador
+C 0x470C Hasta que no se acaba la espera del anuncio, nada
+C 0x470E BORRA_DIBUJO sobre el mismo rotulo que se pinto: lo quita
+C 0x4717 0xE06F distinto de cero mientras el jugador siga vivo
+L 0x471C PONE_ESPERA_Y_AVANZA  Deja A en 0xE004 y pasa al estado siguiente
+L 0x471F AVANZA_ESTADO  Sube 0xE000: el siguiente fotograma va otra rutina
+C 0x4724 0x508B es un paso de partida entero
+L 0x4724 ESTADO_11_JUGANDO  El juego. Aqui se esta hasta que 0xE06F se apaga
+C 0x4727 Mientras 0xE06F no sea cero se sigue jugando; a cero, se avanza
+C 0x472E Si el marcador no esta a cero, aun le quedan: por 0x4748
+L 0x472E ESTADO_12_MUERTO  Mira si al jugador activo le quedan vidas
+C 0x4737 El rotulo GAME OVER
+L 0x4748 MIRA_AL_OTRO_JUGADOR  
+L 0x474E SIGUE_EL_OTRO  
+C 0x4752 Los 32 bytes de 0xE050 y los de 0xE080 se cambian entre si...
+L 0x4752 ESTADO_13_CAMBIA_TURNO  Cambia los dos marcadores de sitio y de mando
+L 0x4766 ESTADO_14_FIN  Fin de partida, salvo que el otro jugador siga vivo
+C 0x476B Si al otro le quedan vidas, se le devuelve el turno
+C 0x4775 Se apaga el bit 6 de 0xE002 antes de volver al principio
+L 0x477A VUELVE_AL_TURNO  Estado 13 con 0x20 fotogramas de margen
+L 0x477C PONE_ESTADO_13  
+L 0x4785 ARRANCA_LA_PARTIDA  
+L 0x478A ESTADO_08_DEMO  El unico al que se entra sin `push`: su `ret` vuelve al llamador
+C 0x479B Un sonido antes de arrancar la demostracion
+C 0x47A0 0xE001 lleva la cuenta de por donde va la demostracion
+L 0x47A5 CUENTA_Y_PARPADEA  Descuenta 0xE004 y hace parpadear la linea elegida del menu
+C 0x47AC El bit 3 del temporizador: ocho fotogramas encendido y ocho apagado
+C 0x47B8 Sin el bit 4 de 0xE002 se suma 0x40: la otra pareja de lineas del menu
+L 0x47BA LA_FILA_DEL_MENU  
+C 0x47BE VRAM 0x3A00 y pico: la fila del menu, 32 bytes que se borran
+L 0x47C7 PINTA_ROTULO_DEL_JUGADOR  Pinta el dibujo de HL y, si juega el segundo, le cambia el 1 por el 2
+C 0x47CE Con el bit 7 de 0xE002 apagado juega el primero y no hay nada que cambiar
+C 0x47CF 0x32 es el '2' en ASCII, encima del '1' que acaba de pintar
+C 0x47E0 0xD0 es el sonido del arranque
+C 0x47E5 0x4000 bytes a cero: la VRAM entera, de golpe
+C 0x4829 Seis bits: cuatro direcciones y dos botones
+C 0x482B 0xE009 es lo pulsado ahora; 0xE008, lo del fotograma anterior
+L 0x482B GUARDA_LO_PULSADO  
+C 0x482E Lo que habia en 0xE009 se aparta antes de pisarlo...
+C 0x4831 ...y baja a 0xE008; asi se puede ver el flanco del boton y no si esta pulsado
+C 0x4843 Dos `rrca` colocan las flechas donde las pone el joystick
+C 0x4846 IZQUIERDA al bit 2
+C 0x484A Se guarda lo que se lleva armado
+C 0x484E DERECHA al bit 3 y ESPACIO al bit 4
+C 0x4852 Y lo que queda por colocar
+C 0x4854 ARRIBA al bit 0 y ABAJO al bit 1
+C 0x4857 Y a guardar en 0xE009/0xE008 por el mismo sitio que el joystick
+C 0x485E Solo los bits 1 a 4, y se bajan uno: quedan las teclas 1, 2, 3 y 4
+C 0x4862 De 8 en adelante, nada que hacer
+C 0x4865 Y el numero se traduce por la tabla de 0x4878
+L 0x4880 MONTA_EL_TITULO  Sube la fuente, el logotipo grande y el rotulo de abajo
+C 0x4891 VIDEO CARTRIDGE, el rotulo del pie
+C 0x4897 Ocho tandas de 0x1F8 bytes con el mismo 0x60 en la VRAM 0x4038: pinta de un color de golpe toda la tabla de color
+C 0x489F Un byte por vuelta, 0x1F8 por tanda
+L 0x489F PINTA_UN_BYTE_DE_COLOR  
+C 0x48A6 Ocho tandas: la tabla de color entera
+C 0x48A9 De 0xE043 en adelante: los marcadores y todo lo que hay debajo
+C 0x48B6 Los dos bytes de 0x48D9, `03 01`, al marcador del jugador activo: tres vidas
+C 0x48C7 El bit 5 de 0xE002 es que juegan dos...
+C 0x48CD ...y entonces los 32 bytes del jugador se copian tal cual al segundo
+L 0x48DB MONTA_EL_MENU  
+L 0x48E5 APAGA_LOS_SPRITES  Un 0xD0 en la primera ficha: el VDP deja de pintar de ahi para abajo
+C 0x48ED El bit 6 de 0xE002, subido al 7 por el `add a,a`: sin el no se puntua, que es lo que pasa mientras corre la demostracion
+L 0x48ED SUMA_PUNTOS  Suma DE al marcador del jugador, en BCD
+C 0x48F2 El acarreo del `add a,a` trae el bit 7: 0xE043 el primer jugador, 0xE046 el segundo
+L 0x48F9 SUMA_EL_BYTE_BAJO  
+C 0x48FA Byte bajo, y `daa` porque el marcador es BCD
+C 0x4900 Byte de en medio, con el acarreo
+C 0x4907 Byte alto, que solo recibe el acarreo
+C 0x490C Sin acarreo aqui no hay desbordamiento y se sigue por 0x491B
+C 0x490E Pasado el 999999, lo que se planta en el maximo es EL RECORD
+C 0x4911 (0xE040-0xE042); los puntos del jugador dan la vuelta y siguen
+C 0x491B Se compara el byte ALTO del marcador, asi que el escalon son decenas de millar
+L 0x491B MIRA_VIDA_EXTRA  0xE052 es el proximo escalon: al alcanzarlo, una vida mas
+C 0x4923 El siguiente escalon, 2 mas en BCD: la vida extra cae cada 20.000 puntos
+C 0x4928 Y al pasarse, 0xFF: ya no hay mas vidas extra en esa partida
+L 0x492A GUARDA_EL_ESCALON  
+C 0x492D La vida
+C 0x4934 Y el sonido de haberla ganado
+C 0x493B Primero el byte alto de los dos
+L 0x493B MIRA_EL_RECORD  Si el marcador ha pasado al record, lo sustituye
+C 0x4942 Si es distinto y no hay acarreo, el jugador va por delante y ya esta
+C 0x4944 Iguales por arriba, hay que mirar los dos bytes de abajo
+C 0x494B Y el record pasa a ser el marcador de este jugador
+L 0x494B EL_RECORD_ES_ESTE  
+L 0x4955 PINTA_EL_MARCADOR  Sube a la pantalla los rotulos HI, ZONE, 1P y 2P
+L 0x495B PINTA_MARCADOR_ENTERO  Los rotulos, los dos marcadores, el record, la zona y las vidas
+C 0x495E El bit 5 de 0xE002: con un solo jugador no se pinta el marcador del otro
+C 0x496B Se le da la vuelta al bit del jugador para pintar el del contrario
+L 0x4970 PINTA_VIDAS_Y_ZONA  
+C 0x4976 El record, 0xE040-0xE042, en la VRAM 0x3AD8
+L 0x4976 PINTA_EL_RECORD  
+L 0x497F PINTA_LOS_DEL_JUGADOR  
+L 0x4982 PINTA_PUNTOS  El marcador del jugador que diga el bit 7 de A
+L 0x4990 PINTA_BCD  Pinta B bytes BCD de HL hacia atras, en la VRAM DE
+C 0x4994 La zona en curso, un solo byte, en la VRAM 0x3AF0
+L 0x4994 PINTA_LA_ZONA_EN_CURSO  
+C 0x49B4 Se avanza en la VRAM y se retrocede en la RAM: el BCD va al reves
+C 0x49B9 L es 0xE002, las banderas, y H es 0xE003, el contador de fotogramas
+L 0x49B9 PARPADEA_EL_JUGADOR  Enciende y apaga el rotulo 1P/2P mientras se juega
+C 0x49BC Los cinco bits bajos a cero: esto solo pasa una vez cada 32 fotogramas
+C 0x49C6 El bit 7 de las banderas dice cual de los dos rotulos, 1P o 2P
+L 0x49C6 ELIGE_EL_ROTULO  
+L 0x49D0 PINTA_O_BORRA  
+L 0x49D3 PINTA_LAS_VIDAS  Cinco huecos en la VRAM, de derecha a izquierda
+C 0x49D6 Las vidas que le quedan al jugador activo
+C 0x49DC 0x9C es el tile de la navecita del marcador
+C 0x49DE Gastadas las vidas, el resto de los huecos se pintan con el tile 0
+L 0x49DE NAVE_O_HUECO  
+L 0x49E3 PINTA_UNA_VIDA  
+L 0x49F0 PINTA_DOS_FILAS  Dos filas de tiles seguidos, 0x0F cada una
+C 0x49F2 VRAM 0x38A9, y la segunda en 0x38C9: una fila mas abajo
+L 0x49F7 LA_SEGUNDA_FILA  
+C 0x49F9 Un tile por casilla, y el codigo sube con la columna
+L 0x49F9 PINTA_UN_TILE_DE_LA_FILA  
+C 0x4A00 Hecha la primera fila, la segunda
+C 0x4A06 Y un tile suelto en la VRAM 0x38EC
+C 0x4A12 A se guarda en A' para no pisarlo: la direccion se manda con DE
+L 0x4A12 VDP_ESCRITURA  Como VDP_DIRECCION, pero poniendo el bit 6: para escribir
+L 0x4A22 BORRA_LA_PANTALLA  Apaga los sprites y deja a cero la tabla de nombres
+C 0x4A25 0x300 bytes desde la VRAM 0x7800: las 24 filas de los tres tercios
+L 0x4A28 BORRA_LA_TABLA_DE_NOMBRES  
+C 0x4A36 BC lleva la cuenta de lo que falta
+L 0x4A3D VUELCA_VRAM  Lo mismo, pero tomando cada byte de HL
+C 0x4A4A Se descuenta y se sigue mientras quede
+L 0x4A4A CIERRA_EL_BUCLE_DE_VRAM  El final compartido de LLENA_VRAM y VUELCA_VRAM: descuenta BC y devuelve las interrupciones
+C 0x4A4F Las interrupciones vuelven aqui, no antes
+C 0x4A51 Un byte de la VRAM DE...
+L 0x4A51 COPIA_VRAM_A_VRAM  BC bytes de la VRAM DE a la VRAM HL
+C 0x4A55 ...a la VRAM HL; VPEEK y VPOKE mandan la direccion cada vez
+L 0x4A61 REPITE_LOS_PATRONES  Copia el tercio de arriba de la tabla de patrones en los otros dos
+L 0x4A67 EL_TERCER_TERCIO  
+L 0x4A72 REPITE_TERCIOS  Los patrones y, detras, la tabla de color
+L 0x4A7D SUBE_FUENTE  Sube 0x180 bytes de la fuente del MSX y les da color
+L 0x4A86 SUBE_FUENTE_COLOR  Igual, pero con el color y el desplazamiento ya puestos por el llamador
+L 0x4A88 LLENA_EL_COLOR_Y_SUBE  
+C 0x4A89 Primero el color: 0x180 bytes seguidos desde la VRAM DE
+C 0x4A96 Y a D se le suman 0x20: DE pasa de la tabla de color a la de patrones
+C 0x4A9A 0x180 bytes son 48 caracteres: del '0' al '_', cifras y mayusculas
+C 0x4AA3 Los dos primeros bytes de cada tramo son la direccion de la VRAM
+L 0x4AA3 PINTA_ROTULO  Lee la direccion de VRAM y va soltando tramos hasta el 0x00
+C 0x4AAA Del byte de mando se aparta lo que vale sin el bit 7, que es la cuenta
+L 0x4AAA LEE_EL_BYTE_DE_MANDO  
+C 0x4AB0 Cuenta distinta de cero: hay tramo que pintar, por 0x4AB6
+L 0x4AB6 PINTA_TRAMO_ROTULO  Con el bit 7, C bytes seguidos de la lista; sin el, C veces el mismo
+C 0x4ABA Con el bit 7 puesto se vuelcan C bytes DISTINTOS: 0x4A44 lee uno por vuelta...
+C 0x4ABE ...y sin el se repite UNO C veces: 0x4A3D lee el byte una sola vez y 0x4A30 lo suelta en bucle
+L 0x4C63 LLENA_VRAM_HL  Como LLENA_VRAM, pero con la direccion en HL
+L 0x4C69 COPIA_A_VRAM  Vuelca B bytes de HL en la VRAM DE y deja DE detras
+C 0x4C72 DE se queda apuntando al final de lo copiado: se puede encadenar
+L 0x4C81 PINTA_LOGOTIPO  Suelta el logotipo comprimido en la VRAM y le da color
+C 0x4C84 VRAM 0x6300: los patrones del tercio de abajo
+C 0x4C9F Los 26 tiles del logotipo van seguidos desde el 0x60
+C 0x4CA1 Tres tiles arriba, once en medio y doce abajo: asi esta partido el KONAMI grande
+C 0x4D5E VRAM 0x3A00, 0x20 tiles del 0x87: la fila que separa el marcador
+L 0x4D5E EMPIEZA_LA_INTRO  Limpia la fila de arriba y pone la nave en su sitio de salida
+C 0x4D6A 0xE54B a cero: la nave viene volando
+C 0x4D6D Las cuatro fichas de 0x41BF al buffer de sprites
+C 0x4D78 0x60 fotogramas de vuelo antes de que cambie nada
+L 0x4D7E PASO_DE_LA_INTRO  Un fotograma de la llegada: la nave baja sola y avanza
+C 0x4D82 Dos bits del contador, subidos abajo: el reloj del decorado
+C 0x4D88 El decorado de la introduccion
+C 0x4D8E Y uno de cada cuatro fotogramas, lo de 0x4F71
+C 0x4D91 La posicion de la nave
+C 0x4D94 Una fila menos: la nave viene bajando
+C 0x4D98 Con 0xE54B a 2 la nave ya esta parada y no se mueve mas
+C 0x4DA0 Volando avanza una columna; en las dos fases baja dos filas
+L 0x4DA3 GUARDA_LA_NAVE_MOVIDA  
+C 0x4DA6 Y la segunda mitad de la nave, 0x10 columnas por detras
+C 0x4DAD Las dos fichas de detras
+C 0x4DB4 Una fila menos tambien
+L 0x4DB4 BAJA_LAS_ACOMPANANTES  
+C 0x4DBA Y las fichas suben a la pantalla
+C 0x4DBD 0xE55A es lo que dura la fase de la llegada
+C 0x4DC2 Agotada, se pasa a la fase siguiente de 0xE54B
+C 0x4DC6 La fase nueva
+C 0x4DCB La segunda fase dura 0x58 fotogramas
+C 0x4DD0 0xE7DF a 4: el dibujo del tren de aterrizaje
+C 0x4DD6 El cartel de la introduccion
+L 0x4DD6 PINTA_CARTEL_INVADE  Suelta el cartel INVADE THE BASE AND / CARRY AWAY BOOTY
+C 0x4DDC Y 0xE558 lleva lo que dura en pantalla
+C 0x4DE7 Cuatro fichas de cuatro bytes: las dos mitades de la nave y sus dos acompanantes
+L 0x4DE7 VUELCA_LOS_SPRITES  Los 0x10 bytes de fichas de 0xE7D0 a la VRAM 0x3B00
+C 0x4DF3 0xE660 es donde empieza el terreno montado
+L 0x4DF3 REINICIA_EL_TERRENO  Los cuatro punteros del terreno vuelven al principio del buffer
+C 0x4DF6 Cuatro punteros a la vez -0xE540, 42, 44 y 46-: cuatro lecturas distintas del mismo terreno
+C 0x4DF9 El segundo
+C 0x4DFC El tercero
+C 0x4DFF Y el cuarto
+C 0x4E02 A cero lo que viene detras
+C 0x4E05 En las dos paginas del buffer
+C 0x4E08 0xE51F, 0xE50E, 0xE54B y 0xE530 a cero: nada reventando, nave volando
+C 0x4E14 Cuatro bytes seguidos de 0xE534
+C 0x4E1E Y dos mas en 0xE55F
+C 0x4E24 0xE51E y 0xE54F a uno
+C 0x4E27 0xE54F a uno: hay que rehacer las fichas
+C 0x4E2A 0xE519 arranca en 3 y 0xE548 en 4
+C 0x4E2F Y 0xE548, que cuenta lo que puede salir
+C 0x4E34 El rotulo de la zona
+C 0x4E37 El deposito lleno
+L 0x4E3B REPARTE_LOS_MARCADORES  Deja los dos marcadores y el escalon de la vida extra
+C 0x4E4B VRAM 0x3AA0, 0x20 tiles del 0x87: la fila de separacion
+L 0x4E4B EMPIEZA_LA_FASE  Limpia la pantalla, el buffer del terreno y las fichas de sprite
+C 0x4E59 Ocho bytes de 0xE550 a cero
+L 0x4E5F BORRA_UN_BYTE  
+C 0x4E63 0xE50B arranca en 0xB1: lo que falta para llegar a la base
+C 0x4E69 Los cuatro tercios del buffer, 0xA0 bytes cada uno, a cero
+L 0x4E6E BORRA_UN_TERCIO  
+L 0x4E70 BORRA_UN_BYTE_DEL_BUFFER  
+C 0x4E7A Los diez y seis primeros bytes de 0x5005 a las fichas de 0xE7C8...
+C 0x4E84 ...y detras, diez tandas de cuatro bytes iguales: los sprites que todavia no se usan quedan todos con la misma ficha
+C 0x4E86 Se guarda el principio de la tanda de cuatro
+L 0x4E86 REPITE_UNA_FICHA  
+C 0x4E8C Diez tandas iguales
+L 0x4E8F MONTA_LAS_FICHAS  Deja puestas las fichas de sprite del marcador y del suelo
+C 0x4E95 0xD1 es el tile que se planta en las dos fichas de 0xE7C8 y 0xE7CC
+C 0x4EA0 0x18 bytes a la VRAM 0x3B18: las seis fichas de la segunda mitad
+C 0x4EB0 0xE053, la zona, es lo ultimo que se pinta
+C 0x4EB6 Nueve desplazamientos entre A y H: dividir los dos por ocho a la vez, que es pasar de pixeles a casillas
+L 0x4EB6 POSICION_A_NOMBRE  H columna y L fila pasan a la direccion de la tabla de nombres
+C 0x4EC4 Y el resultado se monta sobre 0x3800, la tabla de nombres
+L 0x4ECA POSICION_A_PATRON  La misma posicion, pero como direccion dentro de la tabla de patrones
+C 0x4ECB Los tres bits bajos son el pixel dentro de la casilla
+L 0x4ED4 MEDIA_CASILLA_MENOS  
+C 0x4ED7 Tres `add hl,hl` es multiplicar por ocho: cada casilla son ocho bytes
+L 0x4ED7 POSICION_A_PIXEL  
+C 0x4EE2 Con el bit 3 puesto, cuatro filas menos
+C 0x4EEA Con techo (0xE054) no hay estrellas: se esta dentro de una cueva, no bajo el cielo
+L 0x4EEA MUEVE_LAS_ESTRELLAS  Cambia de lista de estrellas cada cuatro veces
+C 0x4EEF 0xE519 cuenta hacia atras de 4 a 1 y vuelve a empezar
+C 0x4EF8 El tile 5 es la estrella...
+L 0x4EF8 PINTA_LAS_ESTRELLAS  Enciende o apaga las estrellas de una de las dos listas
+C 0x4EFD ...y el 0, el cielo vacio: la misma rutina las pone y las quita
+C 0x4EFF Un bit elige lista: 0x4F27 o 0x4F30
+L 0x4EFF LA_PRIMERA_LISTA  
+C 0x4F09 Se recorre la tabla de nombres desde el principio
+L 0x4F09 DESDE_EL_PRINCIPIO  
+C 0x4F0C El primer byte de la lista es cuantas estrellas, y los que siguen, cuanto se avanza hasta cada una
+L 0x4F0C LEE_LA_CUENTA  
+L 0x4F0E PON_UNA_ESTRELLA  
+C 0x4F14 Y ahi se planta el tile, estrella o vacio
+C 0x4F19 Con H impar ya se ha pasado del tercio: se acabo
+C 0x4F22 La otra lista, para la segunda pasada
+C 0x4F3F Dos bits de A: no en cualquier momento
+L 0x4F3F REPONE_COMBUSTIBLE  Deja el deposito en 0x1F y suelta la nave
+C 0x4F42 0xE560 a cero: la nave vuelve a obedecer al mando
+C 0x4F49 0x1F es el deposito lleno
+L 0x4F4B PINTA_COMBUSTIBLE  La barra del deposito, en la VRAM 0x3AF6
+C 0x4F52 Dividido entre cuatro: cuantas casillas van enteras
+C 0x4F59 0xC4 es la casilla llena del deposito
+L 0x4F5B PINTA_CASILLA_LLENA  
+C 0x4F61 Y lo que sobra de la division, de 1 a 3, es la casilla a medias: 0xC4 mas el resto da los tres dibujos intermedios
+L 0x4F61 LA_CASILLA_A_MEDIAS  
+C 0x4F6C Detras, una casilla vacia que borra lo que hubiera antes
+L 0x4F6C BORRA_LA_DE_DETRAS  
+L 0x4F71 MUEVE_LA_LLAMA  Cambia el dibujo de la llama del motor entre dos
+C 0x4F78 Si ya esta en el primero, se pone el segundo, y al reves
+L 0x4F7E GUARDA_LA_LLAMA  
+L 0x4F84 MONTA_SPRITES_DE_ZONA  Rehace las fichas de sprite si ha cambiado la zona
+C 0x4F87 0xE54F puesto es que hay que rehacerlas
+L 0x4F8E PONE_FICHAS_DE_ZONA  Cuatro fichas sacadas de la tabla de 0x5019, segun la clase de zona
+C 0x4F8F Los dos bits bajos de 0xE053: cuatro clases de zona
+C 0x4F92 Por cuatro, que es lo que ocupa cada juego de fichas
+L 0x4F9F COPIA_UNA_FICHA  
+C 0x4FA0 Cuatro fichas de cuatro bytes, una detras de otra
+C 0x4FAA En la clase 1, el dibujo de la tercera ficha es el 9
+L 0x4FB2 SUBE_LAS_CUATRO  
+C 0x4FB5 Y las cuatro fichas a la VRAM 0x3B08
+L 0x4FBD APAGA_LAS_FICHAS  Deja las catorce fichas de sprite en el dibujo 0xD1
+C 0x4FC2 0xD1 de cuatro en cuatro: solo se toca el dibujo de cada ficha
+L 0x4FC2 APAGA_FICHAS_DESDE_HL  
+C 0x4FD5 Y de la 0x3B30 en adelante, 0x30 bytes mas
+L 0x4FDC PINTA_LA_BASE  Suelta en el buffer el dibujo de 0x45EF
+L 0x4FE1 PINTA_EL_ROTULO_DE_FASE  Lo mismo con el rotulo de 0x503C
+C 0x4FE4 0xEB31 dentro del buffer del decorado
+L 0x4FE4 DESPLIEGA_EN_EL_BUFFER  
+C 0x4FEA Se entra a DESPLIEGA por dentro, en 0x464E, con la cuenta ya puesta
+L 0x4FED PUNTOS_DE_PREMIO  Cincuenta puntos, o una cantidad sorteada
+C 0x4FF4 El registro R del Z80 -el contador de refresco de la memoria- vale aqui de dado: sus dos bits bajos dan 0, 1, 2 o 3...
+C 0x4FF8 ...y eso se sube al byte alto, asi que el premio es 0, 100, 200 o 300
+L 0x4FFB PREMIO_SORTEADO  
+L 0x4FFC SUMA_ESTE_PREMIO  
+L 0x4FFF PUNTOS_ACUMULADOS  Suma lo que se haya ido juntando en 0xE55B
+L 0x5047 PINTA_LA_ZONA  El numero de zona en la VRAM 0x3927
+C 0x504D Un solo byte en BCD
+C 0x505A Y el rotulo de 0x5029 al lado
+L 0x505A EL_ROTULO_DE_LA_ZONA  
+C 0x5060 0xE54B a 2: MUEVE_LA_NAVE deja de hacer caso al mando
+L 0x5060 LA_NAVE_SE_PARA  Deja la nave quieta y suena el aviso
+C 0x506A Con 0xE54A a cero no hay deposito que tocar
+L 0x506A MIRA_SI_ATERRIZA  La nave contra el deposito del final
+C 0x5070 Los margenes del deposito
+C 0x507D Tocado: 0xE54A se apaga y 0xE54B pasa a 1, que es aterrizando
+C 0x5086 Y la ficha se queda con el dibujo 4
+C 0x508B 0xE50E distinto de cero es que la nave esta reventando: por 0x5BB9
+L 0x508B PASO_DE_PARTIDA  Mueve la nave, la dibuja, mira los choques y corre el decorado
+C 0x5092 0xE7D0 lleva la posicion de la nave: H la columna, L la fila
+C 0x509A Se guarda ya movida...
+C 0x50A1 ...y 0xE7D4 es la misma con 0x10 mas en la columna: el segundo sprite, que es la mitad de atras de la nave
+C 0x50A4 0xE54B es en que anda la nave: 0 volando, 1 aterrizando, 2 quieta
+C 0x50AE 0xFC0C sumado: doce filas mas arriba y cuatro columnas a la izquierda
+C 0x50B8 Pasada la columna 0x79 el disparo ya no cabe en pantalla
+L 0x50BD SUBE_LAS_FICHAS_DE_LA_NAVE  
+C 0x50C0 VRAM 0x3B30: las fichas de sprite, ocho bytes por tanda
+C 0x50D1 El bit 7 de 0xE012 apaga el zumbido del motor
+C 0x50D5 Por debajo de 0x10 de combustible (0xE51C), el aviso
+C 0x50DE Los dos bits bajos de 0xE053 reparten el sonido entre fotogramas
+L 0x50EB SUENA_SI_HA_CAMBIADO  
+C 0x50EC Solo se manda el sonido si ha CAMBIADO: si no, se estaria reiniciando el mismo efecto sesenta veces por segundo
+C 0x50EF 0xE514 cuenta los fotogramas de la fase
+L 0x50EF CUENTA_EL_FOTOGRAMA  
+C 0x5102 Tres comprobaciones de choque en cadena; a la primera que da carry, se corta
+L 0x510C EL_TERCER_CHOQUE  
+C 0x510F Con carry, la nave ha chocado: por 0x5BAA
+L 0x510F MIRA_SI_HA_CHOCADO  
+C 0x511B Los dos buffers del decorado, 0xE620 y 0xE720, uno por fotograma alterno
+L 0x512A EL_RESTO_DEL_FOTOGRAMA  
+C 0x5133 Los tres bits bajos del contador de fotogramas: ocho submodos que se van turnando, uno por fotograma
+C 0x5148 Con 0xE54B a 2 la nave esta quieta y el mando no la mueve
+L 0x5148 MUEVE_LA_NAVE  Aplica el mando a HL: H es la columna y L la fila
+C 0x514E Y con 0xE560 puesto baja sola, sin mando
+C 0x5156 0xE009 es lo que se esta pulsando ahora, ya venga del joystick o del teclado
+L 0x5156 LEE_EL_MANDO  
+C 0x5159 Bit 0, arriba: una fila menos
+C 0x515D Bit 1, abajo: una fila mas
+L 0x515D MIRA_ABAJO  
+C 0x5161 Bit 2, izquierda: una columna menos
+L 0x5161 MIRA_IZQUIERDA  
+C 0x5165 Bit 3, derecha: una columna mas
+L 0x5165 MIRA_DERECHA  
+C 0x5169 Los topes se ponen deshaciendo el paso que se acaba de dar
+L 0x5169 TOPE_DE_COLUMNA  
+C 0x516F ...ni baja de 3
+L 0x516F TOPE_POR_LA_IZQUIERDA  
+C 0x5174 Y la fila nunca llega a 0: en la de arriba esta el marcador
+L 0x5174 TOPE_DE_FILA  
+L 0x5179 LA_NAVE_YA_ESTA_PUESTA  
+C 0x517A 0xE008 es lo del fotograma anterior y 0xE009 lo de ahora: el `cpl` y los dos `and` dejan pasar solo el fotograma en que el boton pasa de suelto a pulsado. Sin esto, tener el boton apretado dispararia sesenta veces por segundo
+L 0x517A DISPARA_O_BOMBEA  Suelta el disparo o la bomba cuando se ACABA de pulsar
+C 0x5184 Se busca hueco en 0xE620 o en la pagina de al lado
+L 0x518F OCUPA_EL_HUECO  
+C 0x5190 Los tres bits bajos de la fila deciden hacia donde sale
+C 0x5195 0x43 o 0x23 de alcance, segun hacia donde salga
+C 0x519C 0xF0 mas eso: el dibujo del disparo
+L 0x519C EL_DIBUJO_DEL_DISPARO  
+C 0x519F El dibujo, en el segundo byte del hueco
+C 0x51A1 La posicion de la nave
+C 0x51A4 Se mira el tile de donde iria a parar
+C 0x51A8 Se lee el tile de donde iria
+C 0x51AD Por debajo del tile 6 es cielo: el disparo cabe
+C 0x51B2 Y ahi se guarda, en los dos bytes del hueco
+C 0x51B5 Quince pixeles por delante de la nave
+C 0x51BC 0x41 es el sonido de disparar
+C 0x51C3 Y si no cabe, el hueco se deja libre
+L 0x51C3 DEJA_EL_HUECO_LIBRE  
+C 0x51C6 0xE51F puesto es que ya hay una bomba cayendo
+L 0x51C6 SUELTA_LA_BOMBA  Da de alta la bomba, doce pixeles por delante de la nave
+C 0x51CD Doce pixeles por delante de la segunda mitad de la nave
+L 0x51D8 SUBMODO_0_VUELCA  Cambia de buffer y sube el decorado a la pantalla
+C 0x51DB 0xE50D es que buffer toca: se le da la vuelta cada vez
+C 0x51DE Se le da la vuelta al bit
+C 0x51E5 La pagina, ya montada en H
+C 0x51E8 VRAM 0x3A00, 0xA0 bytes: las cinco filas de decorado
+C 0x51ED Y de ahi a la VRAM
+C 0x51F2 Detras, correr el buffer una columna
+C 0x51F5 Los dos bits bajos de 0xE053 dicen que clase de zona es esta
+C 0x51FA La clase 3 es la unica que sigue
+C 0x51FE 0xE056 tiene que valer uno
+C 0x5206 0xE50B contra 0xBB: la nave esta en el sitio exacto donde se pasa de fase
+C 0x5209 0xBB es la columna exacta del cambio
+C 0x5211 Se apunta que ya se ha pasado
+C 0x5215 Los ocho bytes de 0x5005 al buffer de fichas: el rotulo de la fase
+C 0x5220 Y se pinta el rotulo
+C 0x5223 0xE54A puesto es que hay algo que rematar en el rotulo
+L 0x5223 REMATA_EL_ROTULO  
+C 0x5226 Con 0xE54A a cero no hay nada mas
+C 0x5229 La columna del deposito
+C 0x522D Cuatro columnas antes
+C 0x5232 Si se ha pasado, se deja a cero
+C 0x5234 0xD1 es el tile que se planta arriba y cuatro filas mas abajo
+C 0x5237 0xD1 es el tile que se planta
+L 0x5237 PLANTA_LAS_DOS_PIEZAS  
+C 0x523A Y cuatro filas mas abajo, otro
+L 0x523E SUBMODO_2_Y_6  Mueve la llama del motor y luego lo que vuela; le toca dos veces de cada ocho
+C 0x524B Estas dos instrucciones repiten las dos de 0x5241: B ya valia 4 y HL ya valia 0xE7E4, y en medio solo hay lecturas. Cinco bytes que no cambian nada, se entre por donde se entre
+C 0x5250 Zona de clase 0: por 0x58B1
+C 0x5254 Clase 1: por 0x5905; las demas, por 0x5986
+L 0x525A SUBMODO_3_COMBUSTIBLE  Gasta combustible y, al acabarse, suelta la nave
+C 0x525F De la fase 3 en adelante hay ademas lo que monta 0x581C
+C 0x5262 Con 0xE058 puesto no se gasta: la partida esta detenida
+C 0x5267 Los bits 2 a 5 del contador de fotogramas a cero: una vez cada 64
+C 0x526D 0xE51C es el combustible que queda
+C 0x5271 Si el `dec` no ha pasado de cero, no hay nada mas que hacer
+C 0x5275 ...0xE560 a 1, que en 0x514E es lo que hace bajar la nave sola
+L 0x527A Y_A_PINTAR_LA_BARRA  
+L 0x527D SUBMODO_5_DISPAROS  Suelta lo que dispara el decorado
+C 0x5280 Con la partida detenida, nada
+C 0x5286 Tres bits del contador: no en todos los fotogramas que le tocan
+L 0x5293 REHACE_LAS_FICHAS  
+L 0x5296 SUBMODO_7_DIFICULTAD  Lo que sale a por la nave, y cada vez antes
+C 0x529C 0xE55B a cero
+C 0x52A2 Dos bits del contador de fotogramas: el reloj de esta comprobacion
+C 0x52A5 De la fase 3 en adelante la cuenta sube; antes de la 3, es cero
+C 0x52AD Y de la fase 15 no pasa: 0x0C es el tope de la dificultad
+L 0x52AD TOPE_DE_DIFICULTAD  
+C 0x52B3 El doble de eso contra el reloj: cuanto mas avanzada la fase, mas veces sale
+L 0x52B3 EL_DOBLE_CONTRA_EL_RELOJ  
+C 0x52BE Y otra vez la clase de zona reparte el trabajo entre tres rutinas
+C 0x52CE 0xE054 manda aqui, y en esta version no lo enciende nadie: en los 8192 bytes no hay ni un `ld (0E054h),a`, y el unico sitio que puede escribirlo es el `ld (hl),a` de 0x52D6, tres instrucciones mas abajo del `ret z`
+C 0x52D3 Con 0xE054 a cero se vuelve por aqui, que es lo que pasa siempre en esta version
+C 0x52E1 0xA0 bytes a la VRAM 0x3820, la mitad de ARRIBA de la pantalla; el submodo 0 vuelca el otro par de buffers a 0x3A00, la de abajo
+C 0x52EB La misma pagina otra vez, ahora como origen y como destino
+L 0x52EB CORRE_EL_BUFFER  
+C 0x52F6 Cinco filas, y entre una y otra 0x1F bytes
+C 0x52F8 Cinco tandas de 0x1F bytes, cada una corrida un sitio: asi se desplaza el decorado entero una columna
+L 0x52F8 CORRE_UNA_FILA  
+C 0x5304 0xE50B es lo que falta para llegar a la base
+C 0x530C Cinco filas de decorado, una detras de otra
+L 0x530C METE_LA_COLUMNA_NUEVA  
+C 0x5310 0x20 bytes de una fila a la de abajo
+C 0x5315 La resta deja en D cuanto se ha movido
+C 0x531F Y aqui se corta si hay techo: la cuenta de columnas que queda para el final de la zona la lleva el submodo 0, no los dos
+L 0x5324 MIRA_SI_SE_ACABA_LA_ZONA  
+C 0x532B Una columna menos para la base
+C 0x532E Pasado el 0x27 se enciende 0xE55E
+C 0x5335 0xE55E marca que la nave ha llegado al tramo final
+L 0x5335 MARCA_EL_TRAMO_FINAL  
+C 0x5341 A falta de 0x12 columnas suena el aviso de llegada
+C 0x5342 Y a falta de 0x12 columnas suena el aviso de que se llega
+C 0x534E Y mas cerca todavia, lo de 0x5047
+L 0x5351 ZONA_SUPERADA  
+C 0x5352 Llegado a cero, la zona esta superada
+C 0x5356 Se apaga lo que quedara pendiente
+C 0x535D 0xE54F a uno: hay que rehacer las fichas de sprite de la zona nueva
+C 0x5360 0xE051 es el numero de zona que se PINTA, y va en BCD
+C 0x536A 0xE053 es el numero de verdad, que no se pinta y sirve de indice
+C 0x536D Menos dos y los dos bits bajos: cada cuatro zonas el ciclo vuelve a empezar
+L 0x5375 CADA_CUATRO_ZONAS  
+C 0x5376 0x200 bytes de VRAM limpios antes del decorado nuevo
+C 0x537C El marcador otra vez
+C 0x537F Y 1500 puntos por haber pasado la zona
+L 0x5387 PREPARA_LA_ZONA  Deja la longitud de la zona nueva y su cuenta atras
+C 0x538C 0xB6 columnas de largo tiene la zona
+C 0x5391 Y cada tres zonas se reponen los 0x28
+L 0x539E GUARDA_LA_LONGITUD  
+C 0x53A3 Se resta la posicion del otro y el ancho, y se le suma el ancho propio: si eso no se desborda, en este eje no se tocan y no hay nada mas que mirar
+L 0x53A3 HAY_CHOQUE  Con carry, B,C y D,E se estan pisando; los tamanos, en (HL)
+C 0x53A9 Y lo mismo en el otro eje: solo hay choque si se pisan en los dos
+L 0x53B0 CHOQUE_CON_LO_QUE_VUELA  La nave contra las fichas de 0xE7D8
+C 0x53B3 Cada ficha son dos bytes de posicion
+L 0x53B3 LEE_LA_FICHA  
+C 0x53B8 De 0x98 para arriba la ficha esta fuera de la pantalla
+C 0x53C1 Los tamanos salen de 0x55CE, cuatro bytes por clase de zona
+L 0x53D4 SIGUIENTE_FICHA  
+C 0x53D5 0xE6 es el final de la lista de fichas
+C 0x53DC Hay choque: la ficha se pone en el dibujo 0x0D, el de reventar
+L 0x53DC LA_FICHA_REVIENTA  
+C 0x53EC Y el carry es lo que avisa al que llamo
+L 0x53EE CHOQUE_CON_LO_QUE_DISPARAN  La nave contra las cuatro fichas de 0xE551
+L 0x53F3 MIRA_ESTE_DISPARO  
+C 0x53F4 Por debajo de la fila 0x38 la ficha no cuenta
+C 0x53F9 Los dos bytes del disparo
+C 0x53FC Y la posicion de la nave
+C 0x5400 0x4ED7 esta dentro de POSICION_A_PATRON: pasa a pixeles
+C 0x540D Se guarda el margen del primer eje
+C 0x5411 Y se mira el otro
+L 0x5417 NO_HA_CHOCADO  
+C 0x5418 Dos bytes por disparo
+L 0x5418 SIGUIENTE_DISPARO  
+C 0x541C Sin carry: no ha chocado con ninguna
+L 0x541E CHOQUE_CON_EL_DECORADO  La nave contra el terreno, leyendo los tiles de la VRAM
+C 0x5422 Dos parejas de tiles con las que se choca, y su lista
+L 0x543D MEDIA_CASILLA_MAS  
+C 0x5441 Se pasa la posicion de la nave a casilla de la tabla de nombres
+C 0x5447 0xE520 guarda las ocho casillas que rodean a la nave: cuatro de ancho por dos de alto, leidas de la VRAM una a una
+L 0x544A LEE_CUATRO_CASILLAS  
+L 0x544C LEE_UNA_CASILLA  
+C 0x5454 0x1C es lo que hay que sumar para bajar a la fila siguiente
+C 0x5464 Por delante de la columna 8 no se mira el decorado
+C 0x546F La posicion de la nave redondeada a casilla, que es como se compara
+L 0x546F REDONDEA_A_CASILLA  
+C 0x5471 La posicion redondeada a casilla, que es como se compara
+C 0x5472 Los tres bits bajos fuera: eso es el pixel dentro de la casilla
+C 0x547F Y se empieza por la primera de las ocho casillas leidas
+L 0x547F MIRA_LA_PRIMERA  
+C 0x5487 Los dos tiles de la pareja que le paso el llamador
+L 0x5487 MIRA_LA_CASILLA  Un tile del decorado contra la nave
+C 0x548A Y con el otro de la pareja
+C 0x548D 0x87 es el tile lleno: contra ese siempre se choca
+C 0x5491 Por encima del 0x87 son los tiles grandes, que van por otro sitio
+C 0x5493 Del 0x81 en adelante, y por tres: cada tile tiene tres bytes de forma
+C 0x549B La entrada de la tabla de formas
+C 0x549E Se resta la posicion y se le suma el margen del tile; sin desbordarse, por ahi no se toca
+C 0x54A3 En este eje no se tocan
+L 0x54A8 SIGUIENTE_CASILLA  
+L 0x54A9 AVANZA_EN_LA_LISTA  
+C 0x54AC 0x28 casillas recorridas: se acabo
+C 0x54AF 0x24 casillas: el ancho que se mira
+C 0x54B3 Se baja ocho pixeles y se sigue por la casilla de al lado
+C 0x54BA Ocho pixeles a un lado y 0x18 al otro: la casilla de la fila de abajo
+L 0x54BA BAJA_UNA_FILA  
+C 0x54C2 Y a mirar esa
+L 0x54C5 MIRA_CASILLA_GRANDE  Los tiles del 0x87 para arriba, que ocupan mas de una casilla
+C 0x54C8 El bit 0 del tile corre el margen ocho pixeles a un lado...
+C 0x54CC Ocho pixeles a un lado
+L 0x54D0 MEDIO_TILE_A_UN_LADO  
+C 0x54D1 ...el bit 1, ocho por el otro...
+C 0x54D5 Y ocho por el otro
+C 0x54D8 ...y el bit 3, cuatro de vuelta
+L 0x54D8 MEDIO_TILE_DE_VUELTA  
+C 0x54DC O cuatro de vuelta
+L 0x54DF LOS_MARGENES_DEL_TILE  
+C 0x54E1 La tabla de 0x55FB, de cuatro en cuatro
+C 0x54E8 La entrada de la tabla
+C 0x54EB Y la prueba de siempre
+C 0x54F2 0xE51D a uno: la nave ha tocado el terreno
+C 0x54F4 0xE51D a uno: la nave ha tocado
+C 0x54F9 De la posicion sale la casilla
+C 0x54FE Y con eso se enciende la explosion
+C 0x5503 Y las fichas suben a la pantalla
+L 0x5509 LA_NAVE_HA_TOCADO  
+L 0x550B CHOQUE_DEL_DISPARO  El disparo de la nave contra lo que vuela
+C 0x550C Los cinco bits bajos por ocho: la casilla en pixeles
+L 0x5518 MIRA_ESTA_FICHA  
+C 0x5519 0xD1 es la ficha apagada: ahi se acaba la lista
+C 0x5526 Los margenes salen de 0x55BA, segun el dibujo de la ficha
+C 0x5532 Con carry, tocado
+L 0x5535 LA_SIGUIENTE_FICHA  
+C 0x5539 De cuatro en cuatro hasta la 0xE8: diez fichas
+L 0x553F CHOQUE_DE_LA_BOMBA  La bomba de 0xE7E8 contra lo que vuela
+C 0x5546 Se guarda el principio de la lista para poder volver
+L 0x5546 MIRA_ESTA_CON_LA_BOMBA  
+C 0x554C Los dos bytes de posicion de la ficha
+C 0x5554 Los mismos margenes, pero los de 0x55AA
+C 0x5557 Y los margenes, segun el dibujo que lleve
+C 0x5563 Cuatro bytes por ficha, hasta la 0xE8
+L 0x5563 LA_SIGUIENTE_CON_LA_BOMBA  
+L 0x556D CHOQUE_CON_LA_BASE  La bomba contra el deposito de 0xE7C8
+C 0x557D 0xE54A y 0xE54B a cero
+C 0x5589 Y las dos fichas del deposito se apagan con el dibujo 0xD1
+L 0x5617 REVIENTA_LO_TOCADO  Apaga la ficha, coloca la explosion y paga cien puntos
+C 0x5618 0xD1 apaga la ficha que se acaba de tocar
+C 0x561A La tabla de 0x5632 dice cuanto se corre la explosion respecto a la ficha
+C 0x562A Cien puntos por lo que se acaba de reventar
+C 0x5631 Y este `jp` es la ultima instruccion del bloque: sus dos bytes de operando son ya los dos primeros de la tabla de arriba
+L 0x563C ABRE_BOQUETE  Borra del buffer las casillas que se lleva la explosion y las sube a la VRAM
+L 0x5642 ABRE_BOQUETE_AQUI  
+C 0x5644 Los tres bits bajos dicen si el boquete cae en media casilla
+L 0x564D CORRE_MEDIA_CASILLA  
+C 0x5650 El bit 1 de la fila elige la pagina del buffer: 0xE800 o esa mas 0x3E0
+L 0x565A LIMPIA_LA_FILA  
+C 0x565D Dos casillas a cero
+C 0x5661 0x1E mas abajo es la fila siguiente del buffer
+L 0x5670 LA_FILA_DE_ABAJO  
+C 0x5673 Por debajo de la fila 0xB0 no se toca el borde
+L 0x567D PONE_LA_CUESTA  
+L 0x567E LIMPIA_EN_MEDIO  
+C 0x5685 se le pone la pieza que corresponde a cada lado
+C 0x5687 0x86 cierra el boquete por el otro lado
+L 0x5687 LA_OTRA_CUESTA  
+C 0x5689 Y otra fila mas arriba, que tambien se limpia
+C 0x568C La fila de encima tambien se limpia
+C 0x5695 Y por debajo de la fila 0xB0 una casilla mas
+L 0x5698 EL_BOQUETE_A_LA_VRAM  
+C 0x569B El bit 6 puesto en H: la direccion de la VRAM es de escritura
+L 0x56A3 MANDA_LA_DIRECCION  
+C 0x56B8 Al llegar al final de la fila de la tabla de nombres se corta
+L 0x56C0 LA_SEGUNDA_FILA_DEL_BOQUETE  
+C 0x56C4 0x20 bytes mas: la fila de debajo
+L 0x56CF EL_BOQUETE_ESTA_HECHO  
+L 0x56D5 SUELTA_EN_ZONA_0  Lo que dispara el terreno en las zonas de clase 0
+C 0x56D8 Por debajo de la fila 0x58 se mira una cosa y por encima otra
+C 0x56DA El registro R de dado: tres bits, y sobre 0x30
+C 0x56E7 0xB0 menos el doble: se dispara hacia donde esta la nave
+L 0x56EA APUNTA_A_LA_NAVE  
+C 0x56EE 0x57C1 dice si en esa casilla hay de donde disparar
+L 0x56F8 LA_SEGUNDA_TANDA  
+L 0x56FA SUELTA_EN_ZONA_1  Lo mismo, con otro alcance, si la zona no es la primera
+C 0x56FC En la zona 0 no dispara nadie: es la de aprender
+C 0x5704 0x50 menos la fila: cuanto se adelanta el disparo
+L 0x570C ADELANTA_EL_DISPARO  
+L 0x5712 GUARDA_LA_COLUMNA  
+C 0x5718 Con clase 1 el disparo es de otro tipo
+C 0x571D Se recuperan la posicion y el destino
+L 0x571D LA_TERCERA_TANDA  
+C 0x571F El bit 6 del contador de la fase: la tercera tanda no va siempre
+C 0x572A Hacia donde queda la nave respecto de la torre
+L 0x572E POR_EL_OTRO_LADO  
+C 0x5733 Pasada la columna 0x30 se le suman 0x98: se da la vuelta por el otro lado
+L 0x5736 BUSCA_DE_DONDE_SALE  
+C 0x573E 0xE549 es cual de los huecos toca
+L 0x573E ARRANCA_UN_DISPARO  Da de alta el disparo numero 0xE549 y lo hace sonar
+C 0x5742 0x3C mas el hueco: donde se apunta de que clase es
+C 0x5749 El doble mas 0x40: dos bytes por hueco para la posicion
+C 0x574D 0x60 y 0xE6: donde arranca dentro del buffer
+C 0x5752 Y el sonido de que algo ha salido
+L 0x5757 MUEVE_LO_DE_ZONA_1  Las cuatro fichas de 0xE7E4 en las zonas de clase 1
+C 0x575A Con la partida detenida, nada
+C 0x575C 0xE548 cuenta hacia atras y se queda en cero, sin pasarse
+C 0x5764 Las cuatro fichas de 0xE7E4 y sus cuatro cuentas de 0xE53B
+L 0x5764 RECORRE_LAS_CUATRO  
+C 0x576C En la zona 1 hay una ficha menos
+C 0x576F En la zona 1 hay una ficha menos
+C 0x5774 Cuatro bytes hacia atras por ficha
+C 0x5778 0xD1 es la ficha libre: la primera que se encuentre se usa
+L 0x5778 BUSCA_UNA_LIBRE  
+C 0x5782 Y si estan todas ocupadas, no sale nada
+C 0x5785 Seis bits del registro R: la columna donde aparece
+L 0x5785 PONE_FICHA_AL_AZAR  Coloca la ficha en una columna cualquiera
+C 0x578B 0xFC es la fila de salida, casi abajo del todo
+C 0x578D Y un bit mas de R decide entre las dos clases
+L 0x5793 SUELTA_EN_ZONA_2  Lo que sale en las zonas de clase 2 y siguientes
+C 0x5798 VRAM 0x3880, y 0xC0 es el nibble que se busca en el terreno
+C 0x579D El contador de la fase, doblado: cuanto mas dura, mas lejos aparecen
+L 0x579D CUANTO_LLEVA_LA_FASE  
+C 0x57A9 Cuatro bits del registro R: la columna, en saltos de cuatro
+L 0x57A9 COLUMNA_AL_AZAR  
+L 0x57AE GUARDA_LA_COLUMNA_2  
+C 0x57B4 Dos `rrca` y menos 0x82: de la fila sale el hueco de 0xE5xx
+C 0x57BB Y un bit de R decide de que clase es
+C 0x57C1 Dos casillas, no mas
+L 0x57C1 BUSCA_EN_EL_TERRENO  Mira dos casillas de la VRAM: con carry, ahi hay de donde salir
+C 0x57C3 Tres `rra` y los cinco bits: la columna pasada a casilla
+C 0x57CC Se lee el tile de la VRAM
+L 0x57CC LEE_ESTA_CASILLA  
+C 0x57D0 Solo importa el nibble alto: es la familia del tile
+C 0x57D8 Sin carry: en esas dos casillas no hay nada
+L 0x57DA BUSCA_FICHA_LIBRE  El primer hueco libre de 0xE7D8, y con la zona 8 uno mas
+C 0x57E4 Tres fichas a la vez...
+C 0x57E9 De la zona 8 en adelante caben cuatro a la vez en vez de tres
+C 0x57EE 0xD1 es el dibujo de la ficha libre
+L 0x57EE MIRA_SI_ESTA_LIBRE  
+C 0x57F9 Sin ninguna libre, se vuelve sin carry
+C 0x57FC Dos `rrca` y menos 0x36 dan el numero de hueco, que se guarda en 0xE549
+L 0x57FC DA_DE_ALTA_LA_FICHA  Pone la ficha en su sitio y le abre el hueco en el terreno
+C 0x580A 0x5642 esta dentro de ABRE_BOQUETE: se lleva el trozo de terreno
+C 0x580E Menos 0xD1: de la direccion de la ficha sale su sitio en la VRAM 0x3B00
+C 0x581C Con 0xE50D a cero todavia no toca
+L 0x581C SUELTA_DE_LAS_ZONAS_ALTAS  De la zona 3 en adelante, lo que sale de las torres
+C 0x5828 De la zona 16 en adelante ya no sube: el tope es 12
+C 0x582E Cuantos pueden salir a la vez, segun la zona
+L 0x582E CUANTOS_CABEN  
+C 0x583D Cuatro `rra` y cuatro bits: la columna de la nave pasada a casilla
+L 0x584F HACIA_EL_OTRO_LADO  
+L 0x5855 SUMA_EL_ALCANCE  
+C 0x585A Pasada la columna 0x68 solo salen dos
+L 0x5860 LA_POSICION_DE_LA_NAVE  
+C 0x5863 0x78 menos la fila: hacia donde queda la nave
+L 0x5871 PASA_A_CASILLA  
+L 0x5874 DIVIDE_ENTRE_OCHO  
+C 0x587A 0xEAxx: la pagina del buffer donde se mira el terreno
+L 0x587A LA_PAGINA_DEL_BUFFER  
+L 0x587C MIRA_SI_ES_TORRE  
+C 0x587D 0x98 es el tile del que salen: si no, se prueba la casilla de al lado
+C 0x5883 Y de la casilla 6 no se pasa
+L 0x5889 BUSCA_HUECO_DE_DISPARO  El primer hueco libre de las cuatro fichas de 0xE551
+L 0x588F MIRA_ESTE_HUECO  
+C 0x5890 Por debajo de la fila 0x38 el hueco esta libre
+C 0x5899 0xBA es el dibujo del disparo que sube
+L 0x5899 ARRANCA_EL_DISPARO  Pone el dibujo 0xBA y lo hace sonar
+C 0x589E Y el sonido 3, el de que alguien dispara
+L 0x58B1 MUEVE_LAS_FICHAS  Recorre las fichas de 0xE547 hacia atras y mueve cada una
+C 0x58B9 0xD1 es la ficha libre: ahi se acaba
+L 0x58B9 RECORRE_LAS_FICHAS  
+C 0x58C2 Segun la clase, la fila sube 2, baja 2 (0xFE) o sube 4
+C 0x58CF El paso que toca esta vez
+L 0x58CF APLICA_EL_PASO  
+C 0x58D2 Se guarda ya movida
+C 0x58D4 De 0xE53F sale el paso de esta ficha en la otra direccion
+C 0x58D5 Los dos bytes de la otra lista
+C 0x58D8 El paso se guarda ya subido: al fotograma siguiente sera otro
+C 0x58DD Y se suma al sitio de la ficha
+C 0x58DF Con el bit 7 del paso puesto no se mira el terreno
+C 0x58E3 Se guarda la ficha antes de mirar el terreno
+C 0x58E8 Se pasa a casilla y se lee el tile de la VRAM
+C 0x58EF Y se compara con el borde de abajo
+C 0x58F1 Pasada la fila 0x90 la ficha se apaga con el 0xD1
+C 0x58F7 Se retrocede en las dos listas a la vez
+L 0x58F7 ATRAS_EN_LAS_DOS_LISTAS  
+C 0x58FC Cuatro bytes por ficha, de atras adelante
+C 0x5902 Y al acabar, las fichas suben a la pantalla
+L 0x5905 MUEVE_LAS_FICHAS_1  Como 0x58B1, pero mirando el terreno y persiguiendo a la nave
+L 0x5908 RECORRE_LAS_FICHAS_1  
+C 0x590A 0xD1, ficha libre: no hay mas que mover
+C 0x590F Dos columnas por fotograma, siempre hacia la izquierda
+C 0x5914 Y al desbordarse por la izquierda, la ficha se apaga
+C 0x591A El paso de subida arranca en 3...
+C 0x591F ...y de la zona 6 en adelante, en 4: mas deprisa
+L 0x5924 EL_PASO_DE_SUBIDA  
+C 0x592A Con el otro sentido, 0xF8: se baja en vez de subir
+L 0x592F GUARDA_EL_PASO  
+L 0x5936 APLICA_EL_PASO_1  
+C 0x5939 Se mira dos casillas por delante, no la de encima
+C 0x593D Desbordado, la ficha se ha salido de la pantalla
+C 0x5949 Tile por debajo del 6: aire, se puede seguir
+C 0x594D Y si no, se le da la vuelta al sentido y sube en vez de bajar
+L 0x5954 DA_LA_VUELTA_AL_SENTIDO  
+L 0x5955 RECUPERA_LA_FICHA  
+L 0x5956 ATRAS_EN_LA_LISTA  
+L 0x595D MIRA_DONDE_ESTA_LA_NAVE  Deja en 0xE538 hacia que lado queda la nave
+C 0x5961 Por encima de la fila 0x90 no se persigue
+C 0x596A 0x19 de margen: dentro de eso ya se le da por encima
+C 0x5973 0xE538 a 1 si la nave queda a un lado y a 0 si al otro
+L 0x5977 GUARDA_EL_LADO  
+L 0x597B Y_A_SUBIR_LAS_FICHAS  
+L 0x597E APAGA_ESTA_FICHA  El 0xD1 que la deja libre
+L 0x5982 DEJA_LA_FICHA_LIBRE  
+L 0x5986 MUEVE_LAS_FICHAS_2  Con cuenta atras propia y paso de media casilla
+C 0x598C Cada ficha lleva su cuenta; al llegar a cero se acabo
+L 0x59A0 MITAD_DE_VELOCIDAD  
+C 0x59A5 Con el bit 0 de 0xE054 el paso se invierte...
+C 0x59AB ...y un `srl` lo deja a la mitad: se mueve mas despacio
+L 0x59AD APLICA_EL_PASO_2  
+C 0x59AF Pasado el 0xD0 se ha salido por abajo
+C 0x59BE Se mira el tile del sitio nuevo
+C 0x59C7 Por debajo del tile 0x20 hay aire; si no, la ficha se apaga
+L 0x59CB SE_HA_SALIDO  
+L 0x59CD LA_FICHA_DE_ANTES  
+L 0x59D3 VUELCA_LAS_CATORCE_FICHAS  Las catorce fichas de 0xE7D8 a la VRAM 0x3B08
+L 0x59DE MUEVE_LOS_DISPAROS  Las cuatro fichas de 0xE551 suben y se pintan en la tabla de nombres
+L 0x59E3 MIRA_ESTE_HUECO_2  
+C 0x59E4 Por debajo de la fila 0x38 el hueco esta libre
+C 0x59E6 Por debajo de la fila 0x38 no hay disparo aqui
+C 0x59E9 Se aparta la fila
+C 0x59EC 0x21 de subida por fotograma: dos filas y pico
+C 0x59F2 El tile del disparo, en su sitio nuevo
+L 0x59F2 PINTA_EL_DISPARO  
+C 0x59F9 0x37 es el tile del disparo
+C 0x59FC Al borde de la fila se corta
+C 0x59FD Al llegar al borde de la fila se corta
+C 0x5A03 Y por encima de la fila 0x38 tampoco se pinta
+C 0x5A0B Menos 0x80: solo se pisa lo que sea cielo
+C 0x5A11 Aqui se planta el tile
+C 0x5A18 El `ex af,af'` recupera si hay que borrar detras
+C 0x5A1B Y por donde paso se repone el tile 0x21, o el cielo vacio
+L 0x5A1B REPONE_LO_QUE_HABIA  
+L 0x5A24 RECUPERA_EL_HUECO  
+L 0x5A25 EL_SIGUIENTE_HUECO  
+C 0x5A2A Con el primer byte a cero no hay disparo en el aire
+L 0x5A2A MUEVE_EL_DISPARO  Lo mueve, mira contra que choca y reparte las consecuencias
+C 0x5A2D El primer byte de la ficha es el paso
+C 0x5A2E Y los dos siguientes, donde esta
+C 0x5A34 Una casilla atras: de donde se borra
+C 0x5A35 Se borra de donde estaba...
+C 0x5A39 ...y se mira el tile de donde va
+C 0x5A3C Por debajo del tile 6 es cielo: sigue volando
+C 0x5A40 Los cinco bits bajos son la columna dentro de la fila
+C 0x5A43 Y al llegar al borde de la fila, se acabo
+C 0x5A47 La casilla de al lado tambien
+C 0x5A4B Tambien tiene que ser cielo
+C 0x5A50 Se guarda todo antes de mirar los choques
+C 0x5A53 Antes de nada, si le da a algo que vuela
+C 0x5A59 Con carry ya ha dado a algo: nada mas que hacer
+C 0x5A5B Sigue volando: se pinta en el sitio nuevo
+C 0x5A60 Y se avanza una casilla en el sentido que lleve
+L 0x5A63 EL_DISPARO_TOCA_TERRENO  Abre el boquete, y si era un deposito repone y paga
+C 0x5A66 El boquete en el terreno
+C 0x5A6F Si lo que ha reventado era un deposito, el combustible se llena
+C 0x5A73 Y los puntos de premio, fijos o sorteados
+C 0x5A7B Sin el bit 3, cuatro filas mas abajo: la explosion se centra
+L 0x5A83 COLOCA_LA_EXPLOSION  
+L 0x5A86 DA_DE_BAJA_EL_DISPARO  
+C 0x5A87 Y el disparo queda dado de baja
+L 0x5A87 BORRA_EL_DISPARO  
+C 0x5A8D Con 0xE51F a cero no hay bomba en el aire
+L 0x5A8D MUEVE_LA_BOMBA  La bomba de 0xE7E8, con sus choques y su explosion
+C 0x5A92 Primero, si le ha dado a algo que vuela
+C 0x5A98 Y si 0xE54A esta puesto, tambien contra el deposito
+L 0x5AA4 LEE_LAS_CASILLAS_DE_LA_BOMBA  
+L 0x5AD2 LA_CUARTA_CASILLA  
+L 0x5ADA MIRA_LAS_CUATRO  
+L 0x5AE6 COLOCA_EL_CHOQUE  
+L 0x5AEB MEDIA_CASILLA_DE_LA_BOMBA  
+C 0x5AF2 Se guardan la casilla y la posicion
+L 0x5AF2 MIRA_CONTRA_QUE_DA  
+C 0x5AF5 De la posicion sale el pixel
+C 0x5AF8 0xE52E guarda donde poner la explosion
+C 0x5AFB Y el tile es el que elige los margenes
+C 0x5AFD Los margenes salen de la tabla de 0x559A, cuatro bytes por familia de tile: el indice es el nibble alto y siete
+C 0x5B06 Por cuatro: cuatro bytes por familia
+C 0x5B0B La posicion de la bomba
+C 0x5B0F Y a mirar si se pisan
+C 0x5B14 Sin choque, la bomba sigue cayendo
+C 0x5B16 Se guarda todo otra vez
+C 0x5B19 Y si lo que ha reventado era un deposito, se llena el combustible
+C 0x5B1D Los puntos
+C 0x5B20 Se recupera para el boquete
+C 0x5B23 El boquete en el terreno
+C 0x5B26 Y la explosion va donde se apunto
+L 0x5B2A LA_EXPLOSION_DE_LA_BOMBA  
+L 0x5B2D BAJA_LA_BOMBA  Deja la bomba dada de baja y apaga su ficha
+C 0x5B34 0xD1 la apaga
+L 0x5B36 SUBE_LA_FICHA_APAGADA  
+L 0x5B42 LA_BOMBA_SE_ESTRELLA  Cuando cae sin darle a nada
+C 0x5B4C 0xE55F a uno: la explosion sonara distinta
+C 0x5B51 Pasada la fila 0xAE, la explosion se sube ocho pixeles para que se vea
+L 0x5B51 COLOCA_EXPLOSION  Sube ocho pixeles si hace falta y busca hueco de explosion
+L 0x5B59 PONE_EXPLOSION  Ocupa uno de los cuatro huecos de explosion y la hace sonar
+C 0x5B5D Cuatro huecos; el primero que este a cero
+L 0x5B60 BUSCA_HUECO_DE_EXPLOSION  
+C 0x5B66 Si estan los cuatro ocupados, se pisa el primero
+C 0x5B68 9 es lo que dura la explosion
+L 0x5B68 OCUPA_EL_HUECO_2  
+C 0x5B6F La posicion va a 0xE7F0, de cuatro en cuatro
+C 0x5B78 0xE55F distingue las dos explosiones: la normal y la de la bomba
+C 0x5B7E 0x42 es el sonido del reventon
+C 0x5B85 Las catorce fichas de explosion a la VRAM 0x3B20
+L 0x5B85 VUELCA_LAS_EXPLOSIONES  Las fichas de 0xE7F0 a la VRAM 0x3B20, y las que se apagan
+C 0x5B93 Cada una con su cuenta atras en 0xE530
+C 0x5B98 Cada explosion lleva su cuenta atras en 0xE530
+L 0x5B98 MIRA_ESTA_EXPLOSION  
+C 0x5B9F Al llegar a cero, la ficha se apaga con el 0xD1
+C 0x5BA2 Cuatro bytes por ficha
+L 0x5BA2 LA_SIGUIENTE_EXPLOSION  
+C 0x5BA6 Y la cuenta de al lado
+L 0x5BAA LA_NAVE_REVIENTA  Enciende la explosion de la nave y la hace sonar
+C 0x5BAC 0xE50E puesto es lo que desvia el paso de partida a 0x5BB9
+C 0x5BAF 0x60 fotogramas dura el reventon
+C 0x5BB4 0xCD es el sonido de la nave estrellandose
+L 0x5BB9 PASO_DEL_REVENTON  Un fotograma de la nave reventada
+C 0x5BBF El bit 2 de la cuenta: los dibujos se turnan cada cuatro fotogramas
+L 0x5BC9 GUARDA_LOS_DIBUJOS  
+C 0x5BE1 Solo si 0xE54B vale 1 hay que retocar las otras dos fichas
+C 0x5BE6 Y los dos dibujos de 0x5BFC, cambiados de sitio segun el fotograma
+C 0x5BEE Dos bytes por dibujo
+L 0x5BEE LOS_OTROS_DOS_DIBUJOS  
+C 0x5BF3 Y los otros dos, dos casillas mas alla
+L 0x5C00 SE_ACABA_EL_REVENTON  Apaga las fichas y avisa de que el jugador ha muerto
+C 0x5C04 0xE06F a cero: ESTADO_11 deja de jugar y pasa al siguiente
+C 0x5C07 Si la nave habia llegado ya al final, 0xE55E lo dice y no se pierde vida
+L 0x5C15 LLEGA_A_LA_BASE  Limpia lo que quede volando, felicita y paga
+C 0x5C1C Los cuatro disparos que hubiera en el aire se borran uno a uno
+C 0x5C1F Por debajo de la fila 0x38 el hueco esta libre y no hay que borrarlo
+L 0x5C1F BORRA_ESTE_DISPARO  
+C 0x5C28 Se borra de la pantalla poniendo el tile 0
+C 0x5C2D Tres bytes por hueco
+L 0x5C2F EL_SIGUIENTE_A_BORRAR  
+C 0x5C33 0xE012 distingue si hay que pintar o borrar el cartel
+C 0x5C37 INVASION SUCCEEDED
+C 0x5C40 Las dos fichas del deposito se apagan
+C 0x5C51 Y aqui el mismo cartel se BORRA, entrando por 0x403A en vez de 0x403E
+L 0x5C57 VUELVE_A_MONTAR_EL_DECORADO  
+C 0x5C61 1500 puntos por haber llegado
+C 0x5C6A Sin interrupciones: la interrupcion tambien toca el sonido
+L 0x5C6A SUENA_ESTO  Manda sonar el sonido A, guardando todos los registros
+C 0x5C6F D a cero: se respeta lo que ya este sonando
+L 0x5C7A SONIDO_ARRANCA  Reparte el sonido A entre los canales que le tocan
+C 0x5C88 El `inc b` es el que sube de dos canales a tres
+C 0x5C8B Los seis bits bajos son el numero de sonido de verdad
+L 0x5C8B LOS_SONIDOS_CORTOS  
+C 0x5C8E Por debajo del 6, los sonidos cortos: prioridad en 0xE01C o 0xE026
+C 0x5C9C Con D a 1 -desde el bucle- no se mira la prioridad
+L 0x5C9C SIN_MIRAR_PRIORIDAD  
+C 0x5CA0 Si lo que suena vale mas que esto, no se pisa
+C 0x5CA9 El numero y 0x3F, por dos: una palabra por canal, seguidas
+L 0x5CA9 SONIDO_PISTAS  Busca la pista en la tabla de 0x5E2E y arranca los canales
+C 0x5CB4 Un fotograma de nota y duracion 1: al primer paso ya se lee el evento
+L 0x5CB4 ARRANCA_UN_CANAL  
+C 0x5CBA El numero de sonido, que es lo que mira la prioridad
+C 0x5CC2 Cinco mas: el byte de la envolvente del canal siguiente
+C 0x5CCD +9 es el sonido que va encadenado detras de este
+L 0x5CCD SONIDO_ENCADENADO  Al acabarse un sonido, arranca el que lleve apuntado en +9
+L 0x5CDA ARRANCA_EL_ENCADENADO  
+C 0x5CDB Se arranca con D a 1: sin mirar prioridades
+C 0x5CDF D a 1: este no mira prioridades
+C 0x5CEA El registro 7 es el de la mezcla: que canales suenan y cuales no
+L 0x5CEA PSG_MEZCLA  Abre o cierra el tono del canal C en el registro 7 del PSG
+C 0x5CF6 Tres `rlca` colocan el bit del canal en su sitio
+L 0x5CF6 COLOCA_EL_BIT_DEL_CANAL  
+C 0x5CF9 Con D a cero se abre el canal, y si no se cierra
+L 0x5D00 ABRE_EL_CANAL  
+C 0x5D07 IX recorre los canales desde 0xE010, diez bytes cada uno
+L 0x5D07 SUENA  Un fotograma de los tres canales
+L 0x5D13 EL_CANAL_SIGUIENTE  
+C 0x5D1B Dos `inc c` porque cada canal ocupa dos registros del PSG
+C 0x5D23 El bit 6 del sonido decide si el canal lleva tono o solo ruido
+L 0x5D23 SUENA_CANAL  Un paso del canal que apunta IX
+C 0x5D2E Con el bit 7 puesto es musica, y va por otro sitio
+C 0x5D31 Se descuenta la nota; hasta que no llega a cero no se lee nada
+L 0x5D35 SIGUIENTE_EVENTO  Lee el evento siguiente de la pista
+C 0x5D3C 0xFE: la pista vuelve a empezar
+C 0x5D49 0x2n: cambia la duracion de las notas del efecto
+C 0x5D56 0x1n en la pista: el registro 6 del PSG, el periodo del ruido
+L 0x5D56 EVENTO_DE_RUIDO  
+C 0x5D59 0x1n: el registro 6 del PSG, el periodo del ruido
+C 0x5D5D Los cinco bits bajos son ese periodo
+C 0x5D63 Y con D a cero se abre el canal en la mezcla
+L 0x5D6A EL_VOLUMEN_DEL_EFECTO  
+C 0x5D6C El nibble alto del byte es el volumen del efecto
+L 0x5D6C EFECTO_EVENTO  Nibble alto el volumen, nibble bajo y el byte siguiente el periodo
+C 0x5D6F Y el byte siguiente completa el periodo por abajo
+C 0x5D72 La pista se deja apuntando a lo que venga detras
+C 0x5D79 El periodo entero a los dos registros del canal
+L 0x5D81 NOTA_ARRANCA  Deja la nota sonando con su duracion y su envolvente
+C 0x5D82 +1 es la duracion fijada, +0 la cuenta atras
+C 0x5D88 +8 arranca tres por encima: la envolvente los gasta al principio
+C 0x5D8F Se cierra el canal en la mezcla del PSG
+L 0x5D8F CANAL_APAGA  Cierra el canal en el PSG y lo deja libre
+C 0x5D95 Y el numero de sonido a cero: el canal queda libre
+L 0x5D9B SUENA_MUSICA  Como SUENA_CANAL, pero para las pistas de musica
+C 0x5DA1 +8 es la envolvente: mientras no coincida con lo que queda de nota, se baja
+L 0x5DA1 MUSICA_PASO  Descuenta la nota y baja el volumen segun la envolvente
+C 0x5DAC Los tres ultimos fotogramas de la nota tambien bajan
+L 0x5DB1 BAJA_DOS_VECES  
+C 0x5DB4 +7 es el volumen de ahora; a cero, se deja de bajar
+L 0x5DB4 BAJA_EL_VOLUMEN  
+L 0x5DBD PSG_VOLUMEN  Manda el volumen H al registro 8, 9 o 10 del PSG
+C 0x5DBE C vale 1, 3 o 5: un `rrca` y mas 0x88 da 8, 9 o 10
+C 0x5DC5 0xFD: cambia la octava y el volumen de arranque
+L 0x5DC5 MUSICA_EVENTO  Los eventos de una pista de musica
+C 0x5DCB Los tres bits bajos, la octava, a +5
+C 0x5DD0 El resto, bajado tres bits, es el volumen de arranque, a +6
+C 0x5DD9 Los cuatro bits bajos son la nota
+L 0x5DD9 MUSICA_NOTA  Nibble bajo la nota, nibble alto el indice de duracion
+C 0x5DDE La pista queda apuntando al evento siguiente
+C 0x5DE8 El nibble alto indexa la tabla de duraciones de 0x5E54
+C 0x5DF3 La nota 12 es silencio: se deja el volumen a cero y no se repone
+C 0x5DFA Y con nota de verdad, el volumen vuelve al de arranque
+L 0x5E00 MUSICA_PERIODO  Busca el periodo de la nota y lo baja las octavas que haga falta
+C 0x5E04 Los doce periodos de la octava mas alta, un byte cada uno
+C 0x5E0D Sin octavas que bajar, el periodo va tal cual
+C 0x5E14 Doblar el periodo es bajar una octava
+L 0x5E14 BAJA_UNA_OCTAVA  
+C 0x5E17 El registro impar lleva el byte alto...
+L 0x5E17 PSG_PERIODO  El periodo HL a los dos registros del canal C
+C 0x4059 Borra de 0xE000 a 0xF7FF: toda la RAM que usa el juego, a cero
+C 0x4CBE El codigo del tile sube con la columna
+C 0x4CC2 Se recupera el principio de la fila y se le suman 32: DE baja una fila
+C 0x4049 0xFE cierra el tramo: se vuelve arriba a por otra direccion de VRAM
+C 0x40F3 El relleno sube de 0xF9 en adelante, y se salta el 0xFB y el 0x05
+C 0x4143 La segunda pagina del techo, 0xEE00, con el relleno puesto a mano
+C 0x4707 Elegido, salta a 0x477C: estado 13 con 0x20 fotogramas por delante
+C 0x4761 ...y el bit 7 de 0xE002 tambien, que es el joystick que lee 0x4838 del cartucho
+C 0x50F3 Entre las columnas 0x99 y 0xA1 no se miran choques: es el paso de fase
+C 0x516A La columna no pasa de 0x77...
+C 0x51E2 0 da 0xE800 y 1 da 0xEA00: la pagina del buffer que ahora se lee
+L 0x5241 SUBMODO_4         La entrada del submodo 4, tres instrucciones mas adentro: mueve lo que vuela SIN tocar la llama del motor. Es la unica entrada de la tabla de 0x516F del cartucho que no cae en el principio de una rutina
+C 0x5274 Se devuelve el byte a cero -no se deja en 0xFF- y...
+C 0x48AC 0x7BC bytes, o sea hasta 0xE7FF; el record (0xE040) NO se borra
+C 0x4988 El acarreo saca el bit 7: el primero en 0x3AC4, el segundo en 0x3ACE
+C 0x49C1 Y el bit 5 del contador decide: C queda a 0 o a 0xFF...
+C 0x4A75 Y lo mismo con el color, que empieza en la VRAM 0x0000
+C 0x4A90 La direccion 0x0004 de la ROM del BASIC es CGTBL, el puntero a la fuente del MSX. Las letras y las cifras de este juego son las de la maquina, no dibujos del cartucho
+C 0x4A93 BC queda en 0x0180 o 0x0188: 0x180/8 = 48, o sea el caracter '0'
+C 0x4E45 0xE056 a 3 y 0xE057 a 0x24
+C 0x4F74 0x14 y 0x1C, o 0x18 y 0x20: dos dibujos que se turnan
+C 0x52D8 Y esto es lo que no llega a hacerse: 0xE50D elige pagina, 0xEC00 o 0xEE00
+C 0x530A Cinco filas, y entre fila y fila 0x20 bytes: una columna de arriba abajo
+C 0x5405 Los margenes: 0x10 y 0x0C de ancho, 0x0E y 0x11 de alto
+C 0x5429 Con techo y por encima de la fila 0x28 se mira la pagina 0xEC -la del techo- y la otra lista de formas, la de seis tiles: la nave puede chocar por ARRIBA
+C 0x567B 0x83 y 0x86 son las cuestas: el borde del boquete no queda recto,
+C 0x5992 0xFA de paso, o 0xF8 si el hueco de 0xE533 esta marcado
+C 0x5AC5 Del tile 0x84 al 0x86: cuestas, y ahi se para
+C 0x5ACC Del 0x80 al 0x87: terreno
+C 0x5ADB Del 0x90 al 0xCB: tambien
+C 0x5BC1 Dos parejas de dibujos, 0x38/0x0A y 0x30/0x0A
+C 0x5C80 Aqui se reparten los canales: por debajo del 0x89 el sonido se lleva UNO, del 0x89 al 0x8C DOS y del 0x8D en adelante TRES, y las pistas salen de palabras seguidas de la tabla
+C 0x52DC 0xEC00 o 0xEE00, que MONTA_EL_MAPA si monta (0x4122 y 0x413D)
+C 0x56DC FALLO DEL JUEGO: el and 0x38 pone el acarreo a 0 (el del cp 0x58 de 0x56D8 se pierde) y el add 0x30 (hasta 0x68) no lo vuelve a levantar: el jr nc de 0x56E0 siempre salta a APUNTA_A_LA_NAVE; la segunda tanda (LA_SEGUNDA_TANDA) no se usa desde aqui y la fila 0x58 no cuenta
+# --- bloques y datos del cartucho, por el mapa byte a byte ---
+D 0x4688 0x46A6 tabla_de_estados  Las quince palabras del despachador de 0x4050 del cartucho, pegadas detras del `call` de 0x4685. El indice es (0xE000).
+F 0x4801 8
+D 0x4878 0x4880 tabla_de_teclas_de_menu  Las ocho teclas de la fila 0 del teclado, traducidas: 0x4865 entra aqui con la tecla ya reducida a 0-7 y saca de esta tabla lo que devuelve.
+F 0x4878 8
+D 0x48D9 0x48DB vidas_al_empezar  Los dos bytes con los que arranca cada jugador, `03 01`, que 0x48B6 copia a 0xE050: tres vidas y el 1 de la primera zona.
+D 0x5005 0x5047 rotulos_de_fase  Rotulos con direccion de VRAM, entre ellos 900 MILES CLEARED en VRAM 0x3929 (0x5029). Los leen 0x4E7A, 0x5215, 0x4F97, 0x5091 del cartucho y 0x5012 del cartucho, y 0x49D5 lee un byte suelto de 0x5009 con `ld a,(nn)`.
+B 0x4053 INIT: lo que llama la BIOS al encontrar la cabecera AB
+B 0x403A El pintor de la pantalla. La misma rutina pinta y borra: lo decide C
+D 0x41B8 0x41BF rutina_para_la_ram  Los siete bytes que 0x4106 copia a 0xE5F8 para poder hacer `ld (IX+A),B` automodificandose el desplazamiento. Son el unico codigo del cartucho que no se ejecuta desde la ROM.
+F 0x41B8 7
+B 0x40E1 El arranque de una partida: se monta en la RAM el mapa por el que se vuela
+B 0x4601 El desplegador: lee un dibujo comprimido y lo escribe en la RAM
+B 0x466C El paso del juego: un fotograma
+B 0x508B Un fotograma de partida, de principio a fin
+B 0x5148 Mover la nave con el mando
+B 0x48A9 Empezar una partida: borrar la RAM del juego y repartir vidas
+B 0x48ED Sumar puntos, dar vidas extra y llevar el record
+B 0x4880 Montar la pantalla del titulo
+B 0x4A7D La fuente de las letras no esta en el cartucho: se copia de la BIOS
+D 0x41BF 0x41CF fichas_de_la_nave  Las cuatro fichas de sprite con las que arranca la nave, que 0x4D9C del cartucho copia a 0xE7D0. Cada una son cuatro bytes -fila, columna, dibujo y color-: (5, 0x10, 0x18, blanco), (5, 0x20, 0x20, blanco), (0x70, 0xDC, 0x28, blanco) y (0x70, 0xDC, 0x2C, rojo).
+F 0x41BF 4
+D 0x41CF 0x4223 textos_de_la_intro  Los tres carteles en ASCII, cada uno con su direccion de VRAM delante y 0xFE entre tramo y tramo: INVADE THE BASE AND / CARRY AWAY BOOTY (VRAM 0x3907 y 0x3948, lo pinta 0x4DD6), INVASION SUCCEEDED (0x41F8, desde 0x5C37 y 0x5C7D del cartucho) y ATTACK TO NEXT BASE.
+D 0x4223 0x42AC rotulo_del_titulo  El rotulo que 0x40BB del cartucho pasa a PINTA_ROTULO al montar la pantalla del titulo.
+D 0x42AC 0x4402 tiles_del_juego  Dibujos de tile. De aqui 0x40AF sube ocho bytes a la VRAM 0x6030 del cartucho, y el resto entra por los mismos sitios que la fuente. Es tambien donde cae el KONAMI pequeno de 0x4399, los mismos 28 bytes que Athletic Land 0x48FA.
+D 0x4402 0x4415 dibujos_de_color_del_titulo  Dos flujos que 0x40E2 del cartucho y 0x40EB del cartucho despliegan seis veces cada uno, separados 0x10, sobre la tabla de color de la VRAM (0x0490 y 0x0510).
+D 0x4415 0x453B dibujos_de_sprite  El unico flujo del cartucho que escribe en la VRAM 0x1800, que es donde R6=0x03 pone la tabla de patrones de SPRITE: 144 bytes en 0x1800 y 328 en 0x18A8. Son los dibujos de la nave, de lo que vuela y de las explosiones. Lo pasa 0x40FF del cartucho a PINTA_ROTULO.
+D 0x453B 0x45C0 dibujos_del_terreno  Los cuatro dibujos que MONTA_EL_MAPA despliega en el buffer: 0x453B (dos veces, en 0xE8B6 y 0xEAB6), 0x4545, 0x4587 y 0x457D.
+D 0x45C0 0x45DD receta_del_terreno  Lo que 0x416B va leyendo para saber que dibujo poner y cuantas veces: dos bits dicen la clase y el resto, el sitio.
+D 0x45DD 0x4601 dibujos_de_la_receta  Los dos flujos que la receta despliega: 0x45DD sobre 0xEAC0 y 0x45FA sobre 0xEEC2.
+B 0x408A Volcar a la VRAM sin perder HL
+B 0x416B Montar el terreno de la fase leyendo la receta de 0x45C0
+B 0x4C63 Mas ayudas de VRAM
+B 0x4D5E La pantalla de la introduccion: la nave que llega a la base
+B 0x4EB6 Pasar una posicion a una direccion de la VRAM
+B 0x4EEA El cielo. Las estrellas se encienden y se apagan por lista
+D 0x4F27 0x4F3F listas_de_estrellas  Las dos listas de sitios del cielo que recorre 0x4EF8: la de 0x4F27 (desde 0x4EFF y 0x4F22) y la de 0x4F30 (desde 0x4F37 del cartucho). El primer byte de cada una dice cuantas estrellas vienen, y los siguientes cuanto se avanza en la tabla de nombres desde la anterior.
+B 0x4FED Los puntos que se ganan, unos fijos y otros por sorteo
+B 0x5352 Zona superada: sube el numero, cambia el decorado y paga
+B 0x53A3 Chocar es que dos rectangulos se pisen en los dos ejes
+D 0x55AA 0x55BA margenes_de_la_bomba  Los margenes con los que CHOQUE_DE_LA_BOMBA llama a HAY_CHOQUE, indexados por el dibujo de la ficha (0x5554).
+D 0x55BA 0x55CE margenes_del_disparo  Los margenes con los que CHOQUE_DEL_DISPARO llama a HAY_CHOQUE, indexados por el dibujo de la ficha (0x5526).
+D 0x55CE 0x55DE margenes_de_lo_que_vuela  Los rectangulos con los que 0x53B0 llama a HAY_CHOQUE: cuatro bytes por clase de zona, y el indice es (0xE053) and 3 por cuatro.
+F 0x55CE 4
+F 0x55DE 3
+F 0x55F0 3
+F 0x55FB 4
+D 0x55DE 0x55F0 formas_de_tile_del_techo  Seis tiles de tres bytes, del 0x81 al 0x86: por donde se pasa por cada saliente del techo. Las lee 0x5439, o sea la rama de 0xE054.
+D 0x55F0 0x55F9 formas_de_tile_del_suelo  Tres tiles de tres bytes, del 0x81 al 0x83: la forma de las cuestas del suelo, que es lo unico contra lo que se choca en el juego publicado (0x5425).
+D 0x55F9 0x55FB dos_bytes_sin_dueno_5632  `0C 00`, entre las formas del suelo (tres tiles de tres bytes) y las de los tiles grandes (cinco de cuatro). No hay en toda la ROM ningun `ld hl,05632h` ni nada que caiga aqui, y no encajan ni con las filas de tres de arriba ni con las de cuatro de abajo. Ver la pagina de preguntas abiertas.
+D 0x55FB 0x560F formas_de_tile_grande  Los margenes de los tiles del 0x87 para arriba, de cuatro en cuatro (0x54E1).
+D 0x560F 0x5613 margenes_del_deposito  Los cuatro bytes con los que MIRA_SI_ATERRIZA (0x50A7 del cartucho) llama a HAY_CHOQUE: el rectangulo del deposito del final de zona, sobre el que la nave aterriza.
+D 0x5613 0x5617 margenes_de_la_base  Los cuatro bytes con los que CHOQUE_CON_LA_BASE llama a HAY_CHOQUE (0x5575).
+B 0x563C El boquete: una bomba se lleva un trozo de terreno
+B 0x57C1 Buscar en el propio decorado de que sitios sale algo
+B 0x581C Lo que dispara el terreno en las zonas altas
+B 0x58B1 Mover lo que vuela en las zonas de clase 0
+B 0x5905 Mover lo que vuela en las zonas de clase 1: aqui te siguen
+B 0x5986 Mover lo que vuela en las zonas de clase 2 y siguientes
+B 0x59DE Los disparos que suben del terreno
+B 0x5A2A El disparo de la nave, y la bomba
+B 0x5A8D La bomba: cae, mira contra que da y se lleva el terreno por delante
+B 0x5B51 Poner una explosion donde sea
+B 0x5BAA La nave revienta
+B 0x5C15 Llegar a la base: el final de la fase
+B 0x517A Disparar y soltar la bomba, mirando el FLANCO del boton
+D 0x5E24 0x5E30 periodos_de_notas  Los doce periodos de la octava mas alta, un BYTE cada uno (0x5E33 del cartucho los lee con `ld l,(hl)`), y las octavas de abajo salen doblando.
+F 0x5E24 12
+B 0x52CE El submodo 1: el gemelo del submodo 0 para la mitad de arriba
+# --- A MANO: heredado del cartucho rutina a rutina (tools/hereda_por_rutina.py: mismo nombre, mismo largo, misma instruccion) ---
+C 0x4044 0xFF cierra el dibujo entero (el `inc b` lo deja a cero)
+C 0x404C Aqui esta el truco: `and c` con 0xFF deja el byte y con 0x00 lo borra
+C 0x46F9 0x50 fotogramas leyendo el rotulo (0x4F y el `inc a` de 0x46FB)
+C 0x49D0 ...y se entra en el pintor por 0x4040, saltandose las dos puertas: con C a 0xFF pinta y con C a 0 borra. El parpadeo es la misma rutina
+C 0x4A61 De la VRAM 0x2000 a la 0x2800, y luego de la 0x2800 a la 0x3000
+C 0x4C8A Y 0xD0 bytes de color 0xF0 detras
+C 0x4FED 0x0050 son cincuenta puntos en BCD
+C 0x563C Por debajo de 0x92 y por encima de 0xEF no hay terreno que romper
+C 0x5D40 0xFF: se apaga el canal
+# --- A MANO: tramos de datos llevados a su bloque del cartucho por los bytes casados de alrededor (tools/hereda_tramos.py) ---
+D 0x4801 0x4809 registros_del_vdp  Los ocho registros del VDP. 0x4813 del cartucho los copia a 0xE038 y los escribe uno a uno con `call 0x401A del cartucho` subiendo D de 0x80 a 0x87: R0=0x02, R1=0xE2, R2=0x0E, R3=0x7F, R4=0x07, R5=0x76, R6=0x03, R7=0xE1. Es SCREEN 2 con sprites de 16x16. (con 1 bytes distintos del cartucho)
+D 0x4AC3 0x4C63 rotulos_de_pantalla_4AC3  parte (0x4AED-0x4C8D del cartucho) de rotulos_de_pantalla: Los rotulos con su direccion de VRAM delante: HI, ZONE, 1P, 2P (0x4AC3), PLAY SELECT (0x4ADF), las cuatro lineas del menu en numeros de tile (0x4AEB-0x4B5A), el logotipo pequeno con el ano en VRAM 0x390B (0x4B5B), GAME OVER (0x4B6B), PLAYER 1 (0x4B78) y VIDEO CARTRIDGE (0x4BAA del cartucho). Ocho `ld hl,nn` los apuntan. (con 202 bytes distintos del cartucho)
+D 0x5138 0x5148 tabla_de_submodos  Las ocho palabras del despachador de 0x4050 del cartucho, pegadas detras del `call` de 0x516C del cartucho. El indice es (0xE003) and 7, o sea que los ocho submodos se turnan uno por fotograma. La tabla acaba en 0x5147: lo que hay en 0x5148 ya es codigo, la rutina que mueve la nave, y la llama 0x50CC del cartucho. (con 10 bytes distintos del cartucho)
+D 0x559E 0x55AA margenes_de_la_bomba_559E  parte (0x55D7-0x55E3 del cartucho) de margenes_de_la_bomba: Los cuatro bytes por familia de tile con los que 0x5B29 del cartucho llama a HAY_CHOQUE; el indice es el nibble alto del tile y siete. Como las tablas de 0x566B del cartucho y 0x58D6 del cartucho, arranca DENTRO del codigo: sus cuatro primeros bytes son los del `call 0x4C69` y el `scf`/`ret` de 0x5599, asi que la familia 0 no puede leerla de verdad.
+D 0x5634 0x563C desplazamientos_de_la_explosion_5634  parte (0x566D-0x5675 del cartucho) de desplazamientos_de_la_explosion: Pares (columna, fila) que 0x561A suma a la ficha reventada para poner ahi la explosion; el indice llega dividido por dos con un `rrca`. La tabla arranca en 0x566B del cartucho, que son los dos bytes del operando del `jp 0x5B59` de 0x566A del cartucho: las dos primeras entradas caen encima del propio codigo, asi que el indice nunca puede valer 0 ni 1. Los diez bytes de 0x5634 en adelante son los que se usan de verdad.
+D 0x58A3 0x58B1 cuantos_salen_por_zona_58A3  parte (0x58D8-0x58E6 del cartucho) de cuantos_salen_por_zona: Lo que 0x582E lee con la zona (0xE053) de indice, con tope 12. Como la tabla de 0x566B del cartucho, arranca DENTRO del `jp 0x5C6A` de 0x58A0: sus dos primeras entradas son los bytes 0x96 y 0x5C de ese operando, asi que las zonas 0 y 1 no pueden leerla de verdad. De la 2 en adelante los valores suben en escalera de 1 a 5.
+D 0x5BFC 0x5C00 dibujos_de_la_nave_rota  Los dos pares de dibujos con los que 0x5BE6 pinta la nave estrellada: el 6 y el 7, que se turnan segun el fotograma.
+# --- A MANO: lo que hereda_tramos no llevo bien (leido) ---
+D 0x4CC7 0x4D5E logo_konami_grande  el logotipo KONAMI comprimido (PINTA_LOGOTIPO), OTRO que el del cartucho (0x4CFA): descomprimido da 216 bytes de patrones, 27 caracteres, donde el del cartucho da 208 (26); por eso PINTA_LOGOTIPO le da 0xD8 bytes de color y no 0xD0
+D 0x5E30 0x5E54 punteros_de_pista  los punteros de pista del cartucho (0x5E61), 18, con los punteros recolocados
+D 0x5E54 0x6000 duraciones_y_pistas  las duraciones y las pistas de los sonidos del cartucho (0x5E85), corridas 0x31 bytes hacia atras, los mismos bytes; donde el cartucho rellena con 0xFF (desde 0x5FF4) el disco pone ceros, hasta 0x6000
+# --- DISCO: cada cambio de verdad (tools/comenta_cambios.py) ---
+C 0x4000 DISCO: 21 bytes distintos del cartucho, con bytes de mas o de menos
+C 0x4020 DISCO: 10 bytes distintos del cartucho, con bytes de mas o de menos (tras INTERRUPCION)
+C 0x404D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4056 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x405F DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x406B DISCO: 23 bytes distintos del cartucho, con bytes de mas o de menos (tras INIT) | La direccion de la rutina de interrupcion
+C 0x408B DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x40B2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x40DA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4113 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | El primer dibujo, arriba
+C 0x412F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | El tercer dibujo
+C 0x414B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Los dos ultimos dibujos
+C 0x416E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x41AB DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4678 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4685 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4698 DISCO: datos distintos del cartucho (datos tabla_de_estados) (desde 0x469A, 2 bytes)
+C 0x46A6 DISCO: 27 bytes distintos del cartucho, con bytes de mas o de menos (tras ESTADO_00_ARRANQUE)
+C 0x46CA DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x46DA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x46F6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4711 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4734 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4790 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x479D DISCO: al gancho (pide_1) en vez de `call SUENA_ESTO`
+C 0x47AE DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x47C4 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x47D2 DISCO: 18 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_ROTULO_DEL_JUGADOR)
+C 0x47EC DISCO: 19 bytes distintos del cartucho, con bytes de mas o de menos (tras ARRANCA_EL_SONIDO)
+C 0x4809 DISCO: 5 bytes distintos del cartucho, con bytes de mas o de menos (tras datos registros_del_vdp)
+C 0x4815 DISCO: 18 bytes distintos del cartucho, con bytes de mas o de menos (tras PUERTO_DEL_JOYSTICK)
+C 0x4833 DISCO: 15 bytes distintos del cartucho, con bytes de mas o de menos (tras LEE_TECLADO)
+C 0x4857 DISCO: 5 bytes distintos del cartucho, con bytes de mas o de menos (tras LEE_TECLADO) | Y a guardar en 0xE009/0xE008 por el mismo sitio que el joystick
+C 0x4868 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4888 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x489F DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Un byte por vuelta, 0x1F8 por tanda
+C 0x48C4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x48E2 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4934 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Y el sonido de haberla ganado
+C 0x4958 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4965 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x499C DISCO: 28 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_UN_BYTE_BCD)
+C 0x49CB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x49DF DISCO: 16 bytes distintos del cartucho, con bytes de mas o de menos (tras NAVE_O_HUECO)
+C 0x49F9 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Un tile por casilla, y el codigo sube con la columna
+C 0x4A09 DISCO: 77 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_UN_TILE_DE_LA_FILA)
+C 0x4A6A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4A8C DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4A9D DISCO: 11 bytes distintos del cartucho, con bytes de mas o de menos (tras LLENA_EL_COLOR_Y_SUBE)
+C 0x4AB0 DISCO: 18 bytes distintos del cartucho, con bytes de mas o de menos (tras LEE_EL_BYTE_DE_MANDO) | Cuenta distinta de cero: hay tramo que pintar, por 0x4AB6
+C 0x4B73 DISCO: datos distintos del cartucho (datos rotulos_de_pantalla) (desde 0x4B81, 17 bytes)
+C 0x4C64 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4C6D DISCO: 80 bytes distintos del cartucho, con bytes de mas o de menos (tras COPIA_A_VRAM)
+C 0x4CC6 DISCO: 151 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_UN_TILE_SEGUIDO)
+C 0x4D69 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4D8B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4DD9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4DF0 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4E34 DISCO: 6 bytes distintos del cartucho, con bytes de mas o de menos (tras REINICIA_EL_TERRENO) | El rotulo de la zona
+C 0x4E56 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4EA8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F02 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F13 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F6B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F9A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4FD5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Y de la 0x3B30 en adelante, 0x30 bytes mas
+C 0x504F DISCO: 16 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_LA_ZONA)
+C 0x5067 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5092 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | 0xE7D0 lleva la posicion de la nave: H la columna, L la fila
+C 0x50A8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x50C8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x50EC DISCO: al gancho (pide_1) en vez de `call nz,SUENA_ESTO` | Solo se manda el sonido si ha CAMBIADO: si no, se estaria reiniciando el mismo efecto sesenta veces por segundo
+C 0x50FA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5121 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5138 DISCO: datos distintos del cartucho (datos tabla_de_submodos) (desde 0x513E, 2 bytes)
+C 0x51A7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x51BE DISCO: al gancho (pide_1) en vez de `call SUENA_ESTO`
+C 0x51F0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5253 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x528D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x52C6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5329 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5348 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5379 DISCO: 13 bytes distintos del cartucho, con bytes de mas o de menos (tras CADA_CUATRO_ZONAS)
+C 0x53CE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x543C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x544C DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x54E4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x54FC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5529 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5557 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Y los margenes, segun el dibujo que lleve
+C 0x5578 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x561D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5630 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x56A6 DISCO: 16 bytes distintos del cartucho, con bytes de mas o de menos (tras ESCRIBE_EN_LA_VRAM)
+C 0x56BE DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `djnz $-11` -> `djnz L_56B1`
+C 0x56CD DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `jr $-35` -> `jr L_56A6`
+C 0x56F1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5716 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5754 DISCO: al gancho (pide_1) en vez de `jp SUENA_ESTO`
+C 0x57CC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | Se lee el tile de la VRAM
+C 0x5831 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x58A0 DISCO: al gancho (pide_1) en vez de `jp SUENA_ESTO`
+C 0x58EB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5945 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x59C1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5A08 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5A18 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | El `ex af,af'` recupera si hay que borrar detras
+C 0x5A38 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5A48 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5A72 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5A95 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5AA1 DISCO: 34 bytes distintos del cartucho, con bytes de mas o de menos (tras MUEVE_LA_BOMBA)
+C 0x5AD0 DISCO: 6 bytes distintos del cartucho, con bytes de mas o de menos (tras LEE_LAS_CASILLAS_DE_LA_BOMBA)
+C 0x5AF8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | 0xE52E guarda donde poner la explosion
+C 0x5B0B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | La posicion de la bomba
+C 0x5B1C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5B80 DISCO: al gancho (pide_1) en vez de `call z,SUENA_ESTO`
+C 0x5BB6 DISCO: al gancho (pide_1) en vez de `jp SUENA_ESTO`
+C 0x5BE6 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | Y los dos dibujos de 0x5BFC, cambiados de sitio segun el fotograma
+C 0x5C00 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5C3A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5C4E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5C67 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5CAF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5CD6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5CEC DISCO: 3 bytes distintos del cartucho, con bytes de mas o de menos (tras PSG_MEZCLA)
+C 0x5D01 DISCO: 6 bytes distintos del cartucho, con bytes de mas o de menos (tras MANDA_LA_MEZCLA)
+C 0x5D2A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5D3E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5D5B DISCO: 12 bytes distintos del cartucho, con bytes de mas o de menos (tras EVENTO_DE_RUIDO)
+C 0x5DC1 DISCO: 4 bytes distintos del cartucho, con bytes de mas o de menos (tras PSG_VOLUMEN)
+C 0x5DEB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5E03 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5E18 DISCO: 10 bytes distintos del cartucho, con bytes de mas o de menos (tras PSG_PERIODO)
+C 0x5FC4 DISCO: datos distintos del cartucho (VPEEK) (desde 0x5FD0, 48 bytes)

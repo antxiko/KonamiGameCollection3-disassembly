@@ -1,0 +1,111 @@
+# --- A MANO: el sector 0x440 del Nemesis del disco, en 0xD300 (leido). Este Nemesis pone RAM en la pagina 0 y se queda sin la BIOS: aqui estan su interrupcion (0x0038 = jp 0xD300) y las rutinas de la BIOS que usa, hechas a mano por los puertos (las de VDP con el puerto que el cargador dejo en 0xD1F6, el byte 6 de la BIOS) ---
+L 0xD300 interrupcion  la interrupcion (0x0038 = jp 0xD300): guarda todos los registros, interrupcion_trabajo y los saca
+C 0xD300 guarda AF, BC, DE, HL, IX, IY...
+C 0xD308 ...y los de recambio
+C 0xD30E el trabajo
+C 0xD311 los saca en orden inverso
+C 0xD31F interrupciones abiertas
+L 0xD324 interrupcion_trabajo  lee el estado del VDP; leyendo el disco (0xD1F8) solo el H.TIMI del disco; si no, una vez (0xD1F5) el motor de sonido (0xACCC) y, si el juego acabo su paso (0xC005), sus dos rutinas de cada cuadro (0x4FA7 y 0x4B0E)
+C 0xD324 lee el estado del VDP (borra la interrupcion)
+C 0xD327 0xD1F8: leyendo el disco
+C 0xD32B si: a interrupcion_disco
+C 0xD32D 0xD1F5: 1 mientras corre el sonido
+C 0xD332 ya dentro: fuera
+C 0xD334 marca: dentro
+C 0xD335 el motor de sonido, un cuadro (nem_sonido)
+C 0xD338 fuera
+C 0xD33C 0xD1F9 = 1: paso una interrupcion
+C 0xD340 0xC005: la marca del juego
+C 0xD343 su paso anterior...
+C 0xD345 ...aun no acabo
+C 0xD347 marca del juego
+C 0xD348 interrupciones abiertas
+C 0xD349 el juego: 0x4FA7
+C 0xD34C el juego: 0x4B0E
+C 0xD34F la marca a cero
+C 0xD353 lee el estado del VDP
+L 0xD358 interrupcion_disco  leyendo el disco: el H.TIMI del disco (el cargador lo copio en 0xD200) y fuera
+C 0xD358 el H.TIMI del disco
+C 0xD35B a leer el estado y salir
+L 0xD360 dcompr  compara HL con DE (DCOMPR de la BIOS): Z si iguales, acarreo si HL < DE
+L 0xD366 setwrt  la VRAM a escribir desde HL (SETWRT de la BIOS)
+C 0xD367 el puerto de lectura del VDP (0xD1F6)...
+C 0xD36A ...el de registros es el de al lado (el de datos + 1)
+C 0xD36C sin interrupciones entre los dos bytes
+C 0xD36D el byte bajo
+C 0xD36F el alto...
+C 0xD370 ...14 bits...
+C 0xD372 ...y el bit 6: escribir
+L 0xD379 wrtvdp  el registro C del VDP con B y su copia en RG0SAV + C (WRTVDP de la BIOS)
+C 0xD37A el registro, a A'
+C 0xD37C el puerto de registros
+C 0xD381 el valor
+C 0xD383 al VDP
+C 0xD385 el registro...
+C 0xD386 ...con el bit 7
+C 0xD38C RG0SAV (0xF3DF)
+C 0xD393 la copia
+L 0xD397 setrd  la VRAM a leer desde HL (SETRD de la BIOS)
+C 0xD398 el puerto de registros
+C 0xD39D sin interrupciones
+C 0xD39E el byte bajo
+C 0xD3A1 el alto, 14 bits (leer)
+L 0xD3A9 ldirmv  BC bytes de la VRAM (HL) a la RAM (DE) (LDIRMV de la BIOS)
+C 0xD3A9 la VRAM a leer desde HL
+C 0xD3AD HL = cuantos
+C 0xD3B0 el puerto de datos
+C 0xD3B5 un byte de la VRAM...
+C 0xD3B7 ...a la RAM
+C 0xD3B9 uno menos
+L 0xD3C0 rdvdp  el estado del VDP (RDVDP de la BIOS): el puerto de lectura + 1
+C 0xD3C0 el puerto de lectura...
+C 0xD3C3 ...+ 1: el de estado
+C 0xD3C5 el estado
+L 0xD3C8 ldirvm  BC bytes de la RAM (HL) a la VRAM (DE) (LDIRVM de la BIOS)
+C 0xD3C8 DE = la RAM, HL = la VRAM
+C 0xD3C9 la VRAM a escribir
+C 0xD3CD HL = cuantos
+C 0xD3D0 el puerto de datos (el de escritura)
+C 0xD3D5 un byte de la RAM...
+C 0xD3D6 ...al VDP
+C 0xD3D9 uno menos
+L 0xD3E0 filvrm  BC bytes de la VRAM desde HL con A (FILVRM de la BIOS)
+C 0xD3E2 la VRAM a escribir
+C 0xD3E5 DE = cuantos
+C 0xD3E7 el puerto de datos
+C 0xD3EC B = el byte
+C 0xD3ED al VDP
+C 0xD3EF uno menos
+L 0xD3F7 wrtvrm  A en la VRAM (HL) (WRTVRM de la BIOS)
+C 0xD3F9 la VRAM a escribir
+C 0xD3FC el puerto de datos
+C 0xD401 el byte
+L 0xD405 rdvrm  A = la VRAM (HL) (RDVRM de la BIOS)
+C 0xD406 la VRAM a leer
+C 0xD409 el puerto de lectura
+C 0xD40D el byte
+L 0xD411 wrtpsg  el registro A del PSG con E (WRTPSG de la BIOS), por los puertos 0xA0 y 0xA1
+C 0xD412 el registro
+C 0xD415 el valor
+L 0xD41B rdpsg  A = el registro A del PSG (RDPSG de la BIOS), puerto 0xA2
+C 0xD41C el registro
+C 0xD41E su valor
+L 0xD422 snsmat  A = la fila A del teclado (SNSMAT de la BIOS): la fila en los 4 bits bajos del puerto 0xAA y la lectura del 0xA9
+C 0xD422 la fila
+C 0xD424 el puerto C del PPI...
+C 0xD426 ...sin la fila de antes
+C 0xD428 con la nueva
+C 0xD429 al PPI
+C 0xD42B la fila, a 0 las pulsadas
+L 0xD42F calslt  CALSLT con IY = la ranura de la ROM principal (EXPTBL, 0xFCC1) y saca IX (que el que llama dejo en la pila)
+C 0xD431 IYH = 0xFCC1: la ROM principal
+C 0xD435 CALSLT
+D 0xD43E 0xD500 ceros  a cero hasta el final del sector
+L 0xD321 salta_fase  jp 0x980E: al codigo de la fase de 0x9800
+L 0xD35D salta_wrtvdp  jp wrtvdp (0xD379)
+C 0xD405 (nadie la llama en los modulos del disco)
+C 0xD42F (nadie la llama en los modulos del disco)
+C 0xD360 H contra D
+C 0xD362 distintos: ya esta
+C 0xD363 L contra E
+C 0xD364 Z si iguales

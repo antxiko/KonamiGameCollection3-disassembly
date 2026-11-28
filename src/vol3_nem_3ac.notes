@@ -1,0 +1,93 @@
+# --- HEREDADO (hereda_notas.py) de NEMESIS, DISCO: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x9800 Con la pantalla parada, no
+L 0x9800 despacha_el_paso_del_jefe_3  Cuatro pasos, contados en 0xC190
+C 0x9813 0x258 cuadros
+L 0x9813 monta_este_jefe  0x258 cuadros, los diez bytes de 0x982F a la ranura y dos caracteres en la pantalla
+C 0x9819 Los diez bytes de arranque
+C 0x981C Los diez bytes de arranque
+L 0x982A paso_siguiente_de_este_jefe  0xC190 + 1
+C 0x9839 0xC789: hasta que no este montado, no dispara
+L 0x9839 este_jefe_dispara  Cada dos cuadros suelta un disparo del tipo 0x10 con una de las dieciseis velocidades de 0x9896
+C 0x983F 0xC153: los cuadros que le quedan
+C 0x984E Uno de cada dos cuadros
+C 0x9850 El registro R: una de las dieciseis parejas
+C 0x9860 Y un bit del contador le da la vuelta
+C 0x986A 0xCC12: la velocidad vertical
+C 0x986D Y 0xF900 en Y
+C 0x9873 Tipo 0x10
+C 0x987A Cien puntos
+L 0x987A cobra_el_jefe  Cien puntos y cambia los dos caracteres
+L 0x9885 se_acaba_la_cuenta  Cambia los caracteres y deja 0x5A cuadros
+C 0x988D 0x5A cuadros
+C 0x98B6 Dos casillas del mapa, una encima de la otra
+L 0x98B6 escribe_dos_caracteres  Deja D y E en dos casillas del mapa, una encima de la otra
+C 0x98BA 0x20: la fila de abajo
+C 0x98C0 0xC153: los cuadros que faltan
+L 0x98C0 espera_a_que_se_vaya  Al agotarse la cuenta, apaga 0xC1A0 y pasa al paso siguiente
+C 0x98C6 0xC1A0 a cero
+C 0x98CC El banco 3 monta el final
+L 0x98CC espera_al_banco_10  Llama al banco 3 y, cuando 0xC1A3 se pone, da el jefe por muerto
+C 0x98CF 0xC1A3: hasta que no se ponga, no
+B 0x400D EL DESPACHADOR DE KONAMI
+B 0x5FAA SACAR UN OBJETO NUEVO A LA PANTALLA
+B 0x5FAA Esta es la rutina mas llamada del banco: la usan todos los motores de
+B 0x5FAA enemigo para soltar un disparo, una explosion o un enemigo nuevo. Se le
+B 0x5FAA entra con A = el tipo, DE = donde va y C = un ajuste, y ella busca una
+B 0x5FAA ranura libre en la tabla de objetos, la rellena con la ficha que le toca
+B 0x5FAA Tres tipos se salen de lo normal: el 0x1E necesita TRES ranuras seguidas
+D 0x982F 0x9839 tabla_8748  Diez bytes que lee 0x9819.
+F 0x982F 10
+B 0x9839 EL JEFE QUE ESCUPE DISPAROS: OTRA VEZ EL REGISTRO R
+B 0x9839 Este jefe suelta un disparo cada dos cuadros mientras le dura la cuenta,
+B 0x9839 y la direccion NO se calcula: se saca de la tabla de 0x9896, dieciseis
+B 0x9839 parejas de velocidad, con el indice puesto por cinco bits del registro R.
+B 0x9839 Ademas, un bit del contador de cuadros le da la vuelta al signo, asi que
+B 0x9839 el abanico sale a los dos lados.
+D 0x9896 0x98B6 velocidades_del_abanico  Dieciseis parejas de velocidad de 16 bits que 0x9854 indexa con cinco bits del registro R: las direcciones con las que este jefe escupe disparos.
+F 0x9896 w2
+B 0x8D22 AL MORIR EL JEFE, LA PANTALLA SE APAGA COMIENDOSE LA VRAM
+B 0x8D22 El cartucho no borra la pantalla para acabar la fase: se la come. Baja de
+B 0x8D22 y los vuelve a subir. Primero pasa una vez por la tabla de COLORES -que
+B 0x8D22 0xFC, 0xF8... hasta 0x00, y ademas girando la mascara
+B 0x8D22 tres bits por byte, de modo que el negro entra desmigado y no por filas.
+B 0x8D22 Lo llama el banco 2 desde dos jefes distintos, y cuando acaba pone 0xC1A3.
+D 0x980B 0x9813 tabla_de_saltos_980b  Tabla de saltos de la despachadora 0x400D tras el call de 0x9808: 4 punteros a rutinas (0x9813, 0x9839, 0x98C0, 0x98CC)
+# --- HEREDADO (hereda_notas.py) de NEMESIS: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x98DA despacha_el_paso_del_jefe_4  Seis pasos, contados en 0xC190
+C 0x98E3 Mientras vayan cayendo, se siguen sacando
+C 0x98E6 Pasada la distancia de la que toca, se para
+C 0x98EA Y las que quedan detras, se saltan
+C 0x98EE Solo la fase 7
+L 0x98EE mira_el_guion  Cada paso con columna nueva saca todas las apariciones que caigan en esta distancia
+C 0x98F4 Y solo en los pasos con columna nueva
+C 0x98F9 0xCC04 a 0xF8: todas entran por la derecha
+L 0x98FE saca_las_que_toquen  Una detras de otra mientras coincidan
+C 0x9905 Sin coincidir, no hay nada que hacer
+L 0x9905 saca_esta_aparicion  Si la distancia de la lista es la de ahora, adelanta el cursor y suelta el bicho
+C 0x990C Una aparicion menos en la lista
+C 0x990D Los cinco bits de arriba: la fila
+C 0x9911 Con la columna por debajo de 0x80 no se saca nada
+L 0x991A saca_el_tipo_0D  La columna, la fila y la variante ya desempaquetadas
+C 0x991B Los bits 1 y 2: la variante
+C 0x9920 El tipo 0x0D
+C 0x9927 La palabra que toca de la lista
+L 0x9927 esta_es_la_distancia  Desempaqueta la palabra del guion y compara sus nueve bits de distancia con la recorrida
+C 0x9930 El byte alto se guarda entero...
+C 0x9932 ...y de el solo el bit 0 es distancia
+C 0x9935 DCOMPR contra la distancia recorrida
+B 0x98DA LA FASE 7 VA POR GUION, Y CADA APARICION CABE EN UNA PALABRA
+B 0x98DA Las demas fases sueltan bichos por rachas; la septima los tiene
+B 0x98DA ESCRITOS uno a uno en la lista de 0x993C, cuarenta y tres apariciones en
+B 0x98DA ochenta y seis bytes. Cada una es una sola palabra bien apretada: el byte
+B 0x98DA bajo y el bit 0 del alto son la distancia -nueve bits- a la que sale, los
+B 0x98DA bits 1 y 2 del alto son la variante, y los cinco de arriba, la fila. La
+F 0x993C 2
+
+# --- bloques de datos del cartucho, por sus bytes (hereda_datos.py) ---
+D 0x993C 0x9992 tabla_AF3F  Ochenta y seis bytes que lee 0x9927, en parejas.
+D 0x99FD 0x9A0D rampa_B000  Dieciseis bytes de dos en dos (0x1A, 0x1C, 0x1E, ...) que lee 0xAFF3 del cartucho.
+D 0x9A39 0x9A3F tabla_B03C  Seis bytes que lee 0xB02F del cartucho.
+# --- A MANO: lo que queda, contra la ROM de Nemesis entera (tools/trozo_de_rom.py) ---
+D 0x9992 0x99FD rom_06F95  de la ROM de Nemesis, 0x06F95-0x07000 (banco 3, en el cartucho p03:AF95): 89 de 107 bytes iguales
+D 0x9A0D 0x9A39 rom_07010  de la ROM de Nemesis, 0x07010-0x0703C (banco 3, en el cartucho p03:B010): 42 de 44 bytes iguales
+D 0x9A3F 0xA000 ceros  a cero (1473 bytes)

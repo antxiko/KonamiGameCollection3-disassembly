@@ -1,0 +1,107 @@
+# --- A MANO: el gancho de TwinBee (gancho_comun.py: la misma forma en los tres ganchos del Vol. 3) ---
+L 0xC800 interrupcion  H.KEYI (lo pone el juego: jp 0xC800), una vez por cuadro: el motor de sonido y, si el juego acabo su paso anterior, sus dos rutinas de cada cuadro (0x4740 y 0x4098)
+C 0xC800 lee el estado del VDP (borra la interrupcion)
+C 0xC803 sin interrupciones
+C 0xC804 0xD506: 1 mientras corre el motor
+C 0xC807 la marca
+C 0xC808 cero: libre
+C 0xC809 ya dentro: solo se sale
+C 0xC80B marca: dentro
+C 0xC80F 0xD506 = 0...
+C 0xC810 ...libre
+C 0xC813 0xE005: la marca del juego (1 mientras corre su paso)
+C 0xC816 el paso anterior
+C 0xC818 ya dentro: solo se sale
+C 0xC81A marca: dentro
+C 0xC81B se deja entrar la interrupcion siguiente (para el sonido)
+C 0xC81C el juego: lo_de_cada_cuadro
+C 0xC81F el juego: reparte_la_escena
+C 0xC822 la marca del juego...
+C 0xC823 ...a cero
+C 0xC826 lee el estado del VDP (borra la interrupcion)
+C 0xC829 se deja entrar la interrupcion siguiente (para el sonido)
+C 0xC82A vuelta
+L 0xC82B pide_1  la orden de pedir de sonido del juego (en lugar de pide_un_sonido_si_se_juega: 9 call y 13 jp a 0xC82B): guarda todos los registros, la pasa a la imagen SCC (0x4003) o, sin el cartucho, a la de la ROM (0x4C5E)
+C 0xC82B guarda AF, BC, HL y DE...
+C 0xC82F ...y los de recambio
+C 0xC833 el trabajo
+C 0xC839 los normales
+C 0xC83D el numero
+C 0xC83E interrupciones abiertas
+C 0xC83F vuelta
+L 0xC840 pide_1_a  con el cartucho: su ranura en las paginas 1 y 2, 0xD507 = 1 mientras dura y la orden; luego la RAM otra vez; sin el, la de la ROM
+C 0xC840 guarda el numero
+C 0xC841 el cartucho de sonido
+C 0xC846 no esta: la orden de la ROM
+C 0xC848 el cartucho en la pagina 2
+C 0xC84D la ranura del cartucho
+C 0xC850 el cartucho en la pagina 1
+C 0xC855 0xD507 = 1: dentro de una orden (el motor no devuelve la RAM a las paginas)
+C 0xC857 0xD507
+C 0xC85A el numero
+C 0xC85B la orden de la imagen SCC (04003)
+C 0xC85E 0xD507 = 0...
+C 0xC85F ...fuera
+C 0xC862 la RAM (RAMAD1)...
+C 0xC865 en la pagina 1
+C 0xC86A la RAM (RAMAD2)...
+C 0xC86D en la pagina 2
+C 0xC872 vuelta
+C 0xC873 el numero
+C 0xC874 la orden de la ROM: pide_un_sonido_si_se_juega
+L 0xC873 pide_1_rom  sin cartucho: la orden de la ROM (0x4C5E)
+L 0xC877 pide_2  la orden segunda de sonido del juego (en lugar de pide_un_sonido: 2 call y 3 jp a 0xC877): guarda todos los registros, la pasa a la imagen SCC (0x4009) o, sin el cartucho, a la de la ROM (0x4C69)
+C 0xC877 guarda AF, BC, HL y DE...
+C 0xC87B ...y los de recambio
+C 0xC87F el trabajo
+C 0xC885 los normales
+C 0xC889 el numero
+C 0xC88A interrupciones abiertas
+C 0xC88B vuelta
+L 0xC88C pide_2_a  con el cartucho: su ranura en las paginas 1 y 2, 0xD507 = 1 mientras dura y la orden; luego la RAM otra vez; sin el, la de la ROM
+C 0xC88C guarda el numero
+C 0xC88D el cartucho de sonido
+C 0xC892 no esta: la orden de la ROM
+C 0xC894 el cartucho en la pagina 2
+C 0xC899 la ranura del cartucho
+C 0xC89C el cartucho en la pagina 1
+C 0xC8A1 0xD507 = 1: dentro de una orden (el motor no devuelve la RAM a las paginas)
+C 0xC8A3 0xD507
+C 0xC8A6 el numero
+C 0xC8A7 la orden de la imagen SCC (04009)
+C 0xC8AA 0xD507 = 0...
+C 0xC8AB ...fuera
+C 0xC8AE la RAM (RAMAD1)...
+C 0xC8B1 en la pagina 1
+C 0xC8B6 la RAM (RAMAD2)...
+C 0xC8B9 en la pagina 2
+C 0xC8BE vuelta
+C 0xC8BF el numero
+C 0xC8C0 la orden de la ROM: pide_un_sonido
+L 0xC8BF pide_2_rom  sin cartucho: la orden de la ROM (0x4C69)
+L 0xC8C3 motor  una vez por cuadro: el motor de la imagen SCC (0x4006) con el cartucho en las paginas 1 y 2; sin el, el reproductor de la ROM (0x4D88)
+C 0xC8C3 sin interrupciones
+C 0xC8C4 el cartucho de sonido
+C 0xC8C9 no esta: el de la ROM, el_reproductor
+C 0xC8CC el cartucho en la pagina 2
+C 0xC8D1 la ranura del cartucho
+C 0xC8D4 el cartucho en la pagina 1
+C 0xC8D9 imagen SCC: el motor, un cuadro
+C 0xC8DC si la interrupcion cayo dentro de una orden (0xD507 = 1)...
+C 0xC8E0 ...el cartucho se queda: la orden lo quitara al acabar
+C 0xC8E1 si no, la RAM (RAMAD1)...
+C 0xC8E4 en la pagina 1
+C 0xC8E9 la RAM (RAMAD2)...
+C 0xC8EC en la pagina 2
+C 0xC8EE y vuelve
+L 0xC8F1 inicia_scc  la llama el juego una vez, al preparar el sonido (un call desde 0x470B, antes de prepara_la_maquina): con el cartucho, CALSLT a 0x4000 de la imagen SCC (su arranque)
+C 0xC8F1 el cartucho de sonido
+C 0xC8F6 no esta: nada
+C 0xC8F7 el cartucho en la pagina 2
+C 0xC8FC IY alto = la ranura (0xD514)
+C 0xC900 0x4000 de la imagen SCC: su arranque
+C 0xC904 CALSLT
+C 0xC907 la RAM otra vez (RAMAD2)...
+C 0xC90A en la pagina 2
+C 0xC90C ...en la pagina 2, y vuelve
+D 0xC90F 0xCA00 ceros  a cero hasta el final del sector

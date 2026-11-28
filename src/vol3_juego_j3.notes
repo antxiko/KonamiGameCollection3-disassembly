@@ -1,0 +1,2156 @@
+# --- HEREDADO (hereda_notas.py) de CART: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x404A 0xE015 dice si hay una fase en marcha
+C 0x4074 solo interesan seis bits: cuatro direcciones y dos disparos
+C 0x4076 0xE008 guarda lo de antes y 0xE009 lo de ahora
+C 0x4079 si el mando no ha cambiado se guarda en 0xE009 y no en 0xE008: asi se sabe si hay flanco
+L 0x407F INTERRUPCION_MANDO_REPETIDO  
+C 0x4083 0xE145 con algo en los tres bits altos: la fase esta en una transicion y no se miran choques
+C 0x4099 los tres canales de sonido, uno detras de otro
+L 0x40A8 INTERRUPCION_CONTADORES  Sube el contador de fotogramas y baja las cuentas atras
+C 0x40AB 0xE019 es el contador de fotogramas del que tira todo el juego, y SUBE
+C 0x40AD lo de abajo solo pasa un fotograma de cada 32
+C 0x40B2 la cuenta de cuando toca soltar enemigos: a cero, se recarga con 40
+C 0x40B8 cuarenta cuadros entre tanda y tanda de enemigos
+L 0x40BD INTERRUPCION_CUENTA  
+C 0x40BE y aqui baja 0xE018, la espera que piden las rutinas: un punto por cada 32 cuadros
+C 0x40D8 fotograma 0 del ciclo: los disparos, las nubes y el avion
+L 0x40D8 FOTOGRAMA_0  Disparos, nubes, el avion del jugador y los choques
+C 0x40E1 disparar y soltar bombas van juntos, en el mismo fotograma del ciclo
+C 0x40E8 fotogramas 1, 3 y 5: los enemigos, tres veces de cada seis
+L 0x40E8 FOTOGRAMA_IMPAR  Lo que se hace tres fotogramas de cada seis: los enemigos
+C 0x40EB los enemigos se atienden en tres de los seis fotogramas: son lo que mas cuesta
+C 0x40FB fotograma 2: el fondo que se desplaza
+L 0x40FB FOTOGRAMA_2  El desplazamiento del fondo
+C 0x4101 los misiles de abajo salen en el fotograma del fondo
+C 0x4105 fotograma 4: el bicho grande y la cuenta de la fase
+L 0x4105 FOTOGRAMA_4  
+C 0x410E y la cuenta de la fase, en el ultimo del ciclo
+C 0x4112 `jp (hl)` pelado: es el salto de la tabla de arriba
+C 0x4114 con el byte de arriba del puntero a cero, el canal esta callado
+L 0x4114 PASO_DE_CANAL  Un paso del canal cuya ficha empieza en HL-1
+C 0x4117 los dos primeros bytes de la ficha son el puntero al programa
+C 0x4118 los dos primeros bytes de la ficha son el puntero al programa
+C 0x411C el tercero es lo que le queda a la nota; con el bit 7, ademas, se apaga sola
+C 0x411D los siete bits de abajo son la duracion; el 7 es la marca de nota que se apaga sola
+C 0x4128 el escalon del apagado va en el byte 6 de la ficha
+C 0x412B el escalon baja y se compara con lo que queda de nota
+C 0x4131 un escalon menos de volumen
+L 0x4131 CANAL_BAJA_VOLUMEN  Un escalon menos de volumen, y a esperar
+C 0x4133 con el volumen a cero ya no hay nada que apagar
+C 0x4138 y el volumen nuevo, al PSG
+C 0x413C se vuelve a poner el bit 7 para seguir apagandose
+C 0x4140 0xFF termina el programa
+L 0x4140 CANAL_NOTA_NUEVA  Lee del programa la nota que toca
+L 0x416A CANAL_PON_VOLUMEN  
+C 0x416C el nibble alto del segundo byte es el volumen de arranque
+C 0x416E cuatro rotaciones para bajar el nibble alto
+C 0x4178 el volumen de arranque se guarda en la ficha para poder ir bajandolo
+C 0x417B el tercer byte es la duracion de la nota
+C 0x417D con el bit 7 en la duracion, la nota se va apagando sola
+C 0x4181 los siete bits bajos son la duracion
+C 0x4186 tres pasos mas de los que dure la nota
+C 0x418C y el puntero avanza a la nota siguiente
+L 0x418C CANAL_GUARDA_PUNTERO  
+C 0x418E el puntero nuevo se guarda en los dos primeros bytes de la ficha
+L 0x4193 CANAL_SIGUE  
+L 0x4195 CANAL_FIN  Se acabo el programa: se calla el canal y se enciende el ruido
+C 0x419A al acabar el programa, la mezcla vuelve a dejar el ruido suelto
+L 0x41BB INIT  
+C 0x41BC se escribe `jp 0x403D` en el gancho H.KEYI de la BIOS
+C 0x41F4 la VRAM se borra entera, los 16 KB, de arriba abajo
+C 0x41FA B y C a cero: 256 vueltas por tanda, y D baja por cada pagina
+L 0x41FA BORRA_VRAM  
+C 0x4202 los caracteres del marco del marcador
+C 0x4205 un solo bloque en la lista
+C 0x420C 0xE00A a 1: las nubes del titulo se copian desplazadas dos bits
+C 0x4215 diez caracteres girados: las nubes del titulo
+C 0x421E y se vuelve a apagar
+C 0x4221 los caracteres con los que estan escritos el titulo y el menu
+C 0x4224 tres bloques en la lista
+C 0x422F 0xF8 bytes: 31 caracteres de ocho filas
+C 0x4234 los patrones de sprite que valen para todas las epocas
+C 0x4237 tres bloques en la lista
+C 0x423C las dos primeras tiras de las nubes de la epoca 5, alternadas de ocho en ocho
+C 0x4242 cuatro parejas de tiras
+C 0x424A las dos tiras de la epoca 5 se suben alternando de ocho en ocho bytes
+L 0x424A COPIA_DOS_TIRAS  
+C 0x4259 los sprites se apagan antes de pintar nada
+C 0x425C el marco del marcador, con listas de (cuantos, caracter)
+C 0x4265 cinco tramos de marco, cada uno con su cuenta y su caracter
+L 0x4267 PINTA_MARCO  
+C 0x426D y el tramo siguiente
+C 0x4274 y las tres partes de la pantalla cargadas iguales, para que un numero
+C 0x4277 la pantalla de arriba se copia a la de en medio y a la de abajo dentro de la propia VRAM
+C 0x427A de caracter valga en cualquier fila
+C 0x4283 los canales 2 y 3 arrancan con prioridad 2 y 4
+C 0x4288 el `add a,a` deja 4 en el tercer canal: el 2 tiene prioridad sobre el 3
+C 0x428D si se venia del juego con una tecla ya pulsada, se salta al menu
+C 0x42B5 cuando el rotulo llega al ultimo renglon, se pasa al menu
+C 0x42BD y el renglon de antes se borra: el rotulo baja borrando su rastro
+C 0x42BF 0x0C casillas: el ancho del rotulo
+C 0x42C9 cada renglon del rotulo se pinta tres veces, una por tercio
+L 0x42C9 TITULO_RESTA  
+C 0x42CA cada renglon se resta 32 casillas para bajar al tercio anterior
+C 0x42D3 doce casillas por renglon
+C 0x42E5 y el ultimo tercio solo lleva tres
+C 0x431C y ocho puntos mas, unos cinco segundos, antes de que se aburra
+L 0x431F TITULO_DEMO  Arranca la demo, que juega sola
+C 0x4324 la demo se marca en 0xE014, y se le da una vida
+C 0x4328 y si nadie toca nada, arranca la demo
+C 0x4330 los tres canales de sonido callados antes de arrancar la demo
+C 0x4339 al salir de la demo se apaga todo y se lee la tecla
+C 0x436E los dos bytes se escriben de una vez con un `ld (nn),de`
+L 0x4372 PINTA_ROTULOS_BUCLE  
+L 0x4373 ESPERA_FOTOGRAMA  
+C 0x4376 aqui se espera a que la interrupcion de la vuelta al contador
+C 0x437A 0xE019 lo SUBE la interrupcion, asi que puesto a 0xF8 da la vuelta en ocho fotogramas
+C 0x4385 un paso pinta y el siguiente borra, alternando
+C 0x438A el destino de cada rotulo viene en la propia tabla, dos bytes
+C 0x439E los tres canales, con los tres programas de la musica de arranque
+L 0x439E MUSICA_DE_ARRANQUE  Los tres canales con los tres programas de 0x7AA0, 0x7AF8 y 0x7B50
+C 0x439F los tres canales, con los tres programas de la musica de arranque
+C 0x43A5 el canal 2, con el suyo
+C 0x43B1 los cuatro bytes de arranque de los canales, uno por ficha
+C 0x43BF los dos jugadores empiezan con tres vidas
+C 0x43C5 la pantalla se borra antes de escribir el rotulo
+C 0x43D7 dos puntos de espera con el rotulo puesto
+C 0x43DA 0xE051 es la cuenta atras que lleva la fase
+L 0x43DA EMPIEZA_PARTIDA  Vidas, epoca 1, ronda 1 y el marcador a cero
+C 0x43DF dos vidas por jugador
+C 0x43E8 la primera vida extra, a los 10000 puntos
+C 0x43F1 0x18 bytes de estado del jugador a cero
+L 0x43F6 BORRA_ESTADO_DEL_JUGADOR  
+C 0x43FD 0x19 son VEINTICINCO: los enemigos que hay que derribar en la fase, y la misma cifra a la cuenta que se ensena
+C 0x4403 y la misma cuenta al marcador que se ensena
+C 0x4409 la epoca nueva empieza por borrar y repintar la pantalla entera
+L 0x4409 EMPIEZA_EPOCA  Monta la pantalla de la epoca que toca
+C 0x440B veinte pasos de la interrupcion, o sea unos trece segundos, hasta el primer grupo
+C 0x4410 otros dos puntos antes de empezar
+C 0x4422 en la demo se juega siempre con un solo jugador
+C 0x4426 con un solo jugador se borra el hueco del segundo del marcador
+L 0x4426 EPOCA_UN_JUGADOR  
+C 0x442F 0x200 casillas: el hueco entero del segundo jugador
+C 0x4442 el rotulo de la epoca en el marcador: cuatro caracteres por epoca
+L 0x4442 EMPIEZA_VIDA  Coloca el avion, borra los actores y carga los graficos de la epoca
+C 0x4449 dos rotaciones: la epoca por cuatro, que son los caracteres de su rotulo
+C 0x4451 cuatro caracteres: el rotulo de la epoca
+C 0x445C el `rlca` pasa el numero de jugador a desplazamiento: cada uno tiene su pareja de bytes
+C 0x4461 ningun enemigo en pantalla al empezar
+C 0x4466 dieciseis puntos de espera -unos diez segundos-, o seis si se venia de morir
+L 0x446F VIDA_ESPERA  
+C 0x4473 y las cuatro paginas de fichas y sprites, a cero de una tacada
+C 0x4479 0x1FF bytes mas el que se siembra: las cuatro paginas enteras
+C 0x4487 ocho bytes: un caracter
+C 0x448C los dieciseis dibujos del avion, uno por direccion
+C 0x4492 0x20 bytes en total para los dieciseis: dos por dibujo
+C 0x449A 256 bytes de patrones de sprite comunes
+C 0x449D B a cero son 256 vueltas
+C 0x44A8 tres tercios, uno por pasada
+C 0x44AA la tabla de color se borra en los tres tercios
+L 0x44AA BORRA_TRES_TERCIOS  
+C 0x44BA y la de nombres tambien
+L 0x44BA BORRA_TRES_TERCIOS_2  
+C 0x44BB B a cero son 256 casillas
+C 0x44C2 la epoca decide los dibujos, el color del cielo y las nubes
+C 0x44CC las epocas 1 y 2 comparten nubes
+C 0x44DF la nube de la pantalla de titulo, un caracter por epoca
+L 0x44DF CARGA_NUBES  
+C 0x44E5 la epoca 1
+C 0x44EB B a cero otra vez: los 256 bytes de los dibujos de la epoca
+C 0x44FF los caracteres del fondo se suben girados: el mismo dibujo vale para varias direcciones
+C 0x4505 la epoca 2
+L 0x4505 EPOCA_2  
+C 0x4517 cinco caracteres de color por epoca
+C 0x451F la epoca 3 solo sube 0x60 bytes: sus enemigos son TRES dibujos, no ocho
+L 0x451F EPOCA_3  
+C 0x4525 y por eso el bloque de la epoca 3 cabe en 96 bytes
+C 0x453A y la epoca 4 vuelve a los ocho
+L 0x453A EPOCA_4  
+C 0x453D la epoca 4 vuelve a los ocho dibujos, 256 bytes
+C 0x4555 la epoca 5, que necesita dos tandas de ocho bloques
+L 0x4555 EPOCA_5  
+C 0x455F la epoca 5 sube el mismo dibujo ocho veces: su platillo no gira
+L 0x455F EPOCA_5_BUCLE  
+C 0x4561 0x20 bytes por tanda: cuatro caracteres
+C 0x4568 dos tandas de ocho, una por juego de dibujos
+C 0x456A y la segunda mitad va al bloque comun, encima de los misiles
+C 0x4586 las diez cifras del marcador, otra vez, con su otro color
+L 0x4586 CARGA_MARCADOR  Los caracteres del marcador y la fila de arriba
+C 0x458C 0x50 bytes: diez caracteres del fondo comunes
+C 0x4591 la fila de arriba se pinta aparte, con su propia lista
+C 0x4597 doce tramos de fondo en la primera epoca, trece en la segunda y once en la tercera
+C 0x4599 y el fondo, que se pinta con listas de (cuantos, caracter)
+L 0x45BD PINTA_FONDO_DE_LA_EPOCA  
+C 0x45C2 y si no, es una pareja (cuantos, caracter)
+C 0x45C5 y si no, se rellenan tantas casillas como diga
+C 0x45D1 el fondo se pinta en la tabla de color, no en la de nombres
+C 0x4602 los 21 sprites de la epoca: patron y color, y todos fuera de pantalla
+L 0x4602 MONTA_SPRITES_DE_LA_EPOCA  
+C 0x4605 siete grupos de sprites, cada uno con su cuenta al frente
+L 0x4607 MONTA_SPRITES_GRUPO  
+L 0x460A MONTA_SPRITES_UNO  
+C 0x460B todos los sprites arrancan fuera de pantalla, en Y=0xD1
+C 0x4611 y con la posicion que dice la lista, que va de dos en dos
+C 0x4619 tantos sprites como diga la cuenta del grupo
+C 0x461E y se pasa al grupo siguiente hasta agotar los siete
+C 0x4625 0xE015 dice que hay fase en marcha
+C 0x4629 0xE146 a cero: no hay aviso de fase pendiente
+C 0x462C las nueve nubes, a sus casillas de salida
+C 0x4632 0x1C bytes: las nueve nubes y su cierre
+C 0x463A el fondo arranca con el bit 0 puesto: acelerando
+C 0x463D la direccion del fondo arranca en la 4 y su cuenta atras en 3
+C 0x4645 el marcador que se dibuja solo, casilla a casilla
+C 0x4648 0xE039 guarda por donde va el marcador que se dibuja solo
+C 0x464E y 0xE03B es su cuenta atras entre casilla y casilla
+C 0x4660 el `rlca` convierte el numero de jugador en desplazamiento de dos bytes
+C 0x4667 cuantos enemigos faltan, en grupos de cinco
+L 0x4667 CUENTA_ENEMIGOS_QUE_FALTAN  
+L 0x466E GUARDA_ENEMIGOS_QUE_FALTAN  
+C 0x4672 las vidas se pintan en la fila de abajo, siete como mucho
+L 0x4672 PINTA_VIDAS  Los aviones que quedan, en la fila de abajo
+C 0x4678 los aviones que le quedan al jugador, en la fila de abajo
+C 0x467B siete casillas: el hueco entero de las vidas
+C 0x468C siete vidas es lo mas que cabe en la fila
+L 0x468C PINTA_VIDAS_BUCLE  
+C 0x4690 y luego se pintan tantos aviones como vidas queden
+C 0x4695 0xE044 avisa de que ha cambiado el numero de enemigos que faltan
+L 0x4695 PASO_DE_LA_PARTIDA  El bucle exterior: lo que el programa principal hace mientras se juega
+C 0x469A el aviso se consume al leerlo
+C 0x469F 0xE1A0 avisa de que hay que repintar la cuenta de enemigos
+L 0x469F PARTIDA_MIRA_MARCADOR  
+C 0x46A8 con el aviso puesto se repinta aunque no haya cambiado la cuenta
+C 0x46B4 la cuenta que se ensena y la de verdad no son la misma
+C 0x46C2 si ya coinciden no hay nada que repintar
+C 0x46C7 cuantos grupos de cinco quedan
+L 0x46C7 PARTIDA_DESCUENTA  
+C 0x46CD y la cuenta que se ensena baja de cinco en cinco hasta alcanzar a la de verdad
+C 0x46D0 los enemigos que faltan se ensenan como marcas, de cinco en cinco
+L 0x46D0 PINTA_ENEMIGOS_QUE_FALTAN  
+C 0x46D7 dos filas de cinco marcas
+L 0x46D7 PINTA_ENEMIGOS_BORRA  
+C 0x46E1 la segunda fila va 32 casillas mas alla
+C 0x46F0 cinco marcas por fila
+L 0x46F0 PINTA_ENEMIGOS_MARCAS  
+C 0x46FF hasta llenar la fila o agotar los grupos
+C 0x475B si los puntos pasan del record, el record cambia
+L 0x475B MIRA_RECORD  Si los puntos pasan del record, el record cambia
+L 0x4766 MIRA_RECORD_RESTA  
+C 0x4769 el record son tres bytes en BCD
+C 0x476C la resta de tres bytes, del mas bajo al mas alto, dice quien va delante
+L 0x476C MIRA_RECORD_BUCLE  
+C 0x4776 si el jugador ha pasado al record, se copia encima
+L 0x477B PINTA_RECORD  
+C 0x4784 en la demo no se repinta el marcador del jugador
+C 0x479D 0xE050 se pone al estrellarse
+L 0x479D MIRA_SI_HA_MUERTO  
+C 0x47A6 en la demo, morirse solo sirve para pasar al otro jugador
+C 0x47B0 el jugador se ha estrellado
+L 0x47B0 MUERTE_DEL_JUGADOR  
+C 0x47B5 al morir, el sprite del avion se manda a Y=0xD0, fuera de la pantalla
+C 0x47BD la vida nueva empieza sin fase en marcha
+L 0x47BD PREPARA_VIDA_NUEVA  
+C 0x47C2 se limpian las cuentas de la vida que empieza
+C 0x47CD si no le quedan vidas, le toca al otro jugador
+C 0x47DA al perder la ultima vida el hueco queda a cero
+C 0x47E0 y si aun le quedan, se le descuenta una
+L 0x47E2 VIDA_ESPERA_FOTOGRAMA  
+C 0x47E6 esto solo se hace un fotograma de cada dos
+C 0x47EE 0x65 es la cuenta con la que empieza cada fase
+C 0x47F0 al llegar a 0x65 la cuenta, se cambia de epoca
+C 0x47FB cada epoca borra la pantalla con su propia pareja (cuantos, caracter)
+C 0x47FE la sexta vuelta al contador vuelve a la primera epoca
+C 0x4821 y el tercero borrado se copia a los otros dos, que es lo barato
+C 0x4827 y suena la musica de la epoca nueva
+C 0x482D el canal 4 es el de la musica
+C 0x4833 y la cuenta baja un paso
+L 0x4833 BAJA_LA_CUENTA  
+C 0x4842 mientras la fase se acaba sola, dieciseis puntos por fotograma
+C 0x4845 el jugador cobra por lo que queda vivo cuando la fase se acaba sola
+C 0x484F 0xE03E lo pone el rotulo cuando acaba su animacion
+L 0x484F MIRA_FIN_DE_FASE  
+C 0x4853 el aviso se consume al leerlo
+C 0x4858 y si no, a esperar un fotograma si y otro no
+L 0x4858 FASE_ESPERA  
+C 0x4864 antes de pasar de fase se espera a que se acabe lo que este sonando
+L 0x4864 FASE_SIGUIENTE  La ronda sube, y con ella la epoca y los enemigos que hacen falta
+C 0x4874 la cuenta de la fase, otra vez a 0x65
+C 0x487C la ronda sube de una en una, y en BCD
+C 0x4881 y la epoca con ella, de la 1 a la 5 y vuelta a empezar
+C 0x4883 pasada la quinta epoca se vuelve a la primera
+L 0x4889 CUANTOS_ENEMIGOS  
+L 0x4893 CUANTOS_ENEMIGOS_PREPARA  
+C 0x489B 25 enemigos la primera ronda
+C 0x489D el escalon sube de cinco en cinco rondas
+C 0x489F los enemigos que hay que derribar salen de la ronda
+L 0x489F CUANTOS_ENEMIGOS_BUCLE  Cinco enemigos mas cada cinco rondas, hasta cincuenta
+C 0x48A1 hasta la ronda 5 son 25, de la 6 a la 10 treinta, y asi
+C 0x48A4 con el tope en 50
+C 0x48A9 y cinco mas cada cinco rondas
+L 0x48B5 GUARDA_CUANTOS_ENEMIGOS  
+C 0x48BF los enemigos de la ronda quedan apuntados en el hueco del jugador
+C 0x48C3 si el jugador esta vivo, suena el aviso de fase nueva
+C 0x48CC el canal 5 es el de los avisos
+C 0x48D2 la vida extra: se compara la cifra alta de los puntos con el escalon
+L 0x48D2 MIRA_VIDA_EXTRA  A los 10000 puntos y luego cada 50000
+L 0x48E0 VIDA_EXTRA_COMPARA  
+C 0x48E1 la cifra alta de los puntos contra el escalon de la vida extra
+C 0x48ED 0x0A fotogramas de aviso de vida extra
+C 0x48F8 y el escalon sube de cinco en cinco: 10000, 60000, 110000...
+C 0x4904 una vida mas
+C 0x490F cual se pulso, para elegir uno o dos jugadores
+C 0x4915 se apaga la demo y se vuelve al titulo
+C 0x4922 sin muerte pendiente no hay nada que cerrar
+L 0x4922 FIN_DE_LA_VIDA  
+C 0x4931 al cambiar de jugador se borra su rotulo del marcador
+C 0x4939 dos casillas: el rotulo de 1UP o 2UP
+C 0x494C y los sprites del jugador que se va, apagados
+L 0x494C CAMBIA_DE_JUGADOR  
+C 0x4960 una vida menos; si eran las ultimas, se acabo
+C 0x4968 los tres canales de sonido, callados
+C 0x4974 el registro 15 del PSG a cero: se apaga tambien el puerto de salida
+C 0x4982 si no hay otro jugador esperando, sigue el mismo
+C 0x49AA y la fila siguiente, 32 casillas mas alla
+C 0x49B5 dos puntos de espera con el rotulo puesto
+L 0x49BB FIN_DE_PARTIDA  
+C 0x49BC los tres canales, callados
+L 0x49E7 FIN_DE_PARTIDA_ROTULO  
+C 0x49EA dos puntos de espera con el GAME OVER puesto
+C 0x49ED con un solo jugador no hay a quien pasarle el turno
+L 0x49F8 BORRA_MARCADORES  
+C 0x49FA los seis bytes de los dos marcadores, a cero
+C 0x49FD los seis bytes de los dos marcadores, a cero
+L 0x49FD BORRA_MARCADORES_BUCLE  
+C 0x4A02 y se vuelve al jugador 1, con la demo apagada
+C 0x4A0A dos puntos de espera antes de volver al titulo
+C 0x4A76 la fila 8: los cuatro cursores y la barra
+L 0x4A76 LEE_TECLAS_DE_DIRECCION  La fila 8 (cursores y espacio), pasada por la tabla de 0x4E90
+C 0x4A7B el teclado da las teclas a cero; se invierte para trabajar con unos
+C 0x4A7D los cuatro cursores estan en el nibble alto de la fila 8
+C 0x4A83 y la tabla los pasa a la misma forma que da el joystick
+L 0x4A8C PINTA_LA_PANTALLA_FIJA  Los cinco rotulos de 0x4EE7
+L 0x4A94 PINTA_ROTULO_SIGUIENTE  
+C 0x4A9C la primera palabra de cada renglon es la direccion de la VRAM
+L 0x4A9C ESCRIBE_ROTULO  El formato: una palabra con la direccion de VRAM, los caracteres, 0xFE para repetir uno, 0xFF para terminar el renglon y otro 0xFF para terminar la lista
+L 0x4AA2 ESCRIBE_ROTULO_BUCLE  
+C 0x4AA4 0xFE repite un caracter B veces
+C 0x4AAC el caracter se repite sin volver a poner direccion
+C 0x4AB1 0xFF acaba el renglon; otro 0xFF detras, la lista entera
+L 0x4AB1 ESCRIBE_ROTULO_MIRA_FIN  
+C 0x4ABB detras del 0xFF del renglon, otro 0xFF cierra la lista entera
+L 0x4ABB ESCRIBE_ROTULO_SIGUIENTE  
+L 0x4AC3 PINTA_SEIS_CIFRAS  Tres bytes BCD en seis caracteres, sumandole 0xE5 a cada cifra
+C 0x4AC6 tres bytes: seis cifras
+L 0x4AC8 PINTA_CIFRA  
+C 0x4ACA las cifras empiezan en el caracter 0xE5
+C 0x4ACC primero el nibble alto y luego el bajo: son bytes BCD
+C 0x4AE0 tres bytes, dos cifras cada uno
+C 0x4AE3 los dos jugadores se turnan al morir
+L 0x4AE3 SIGUIENTE_JUGADOR  Cambia de jugador y devuelve carry si al nuevo le quedan vidas
+C 0x4AE8 el jugador que toca es el otro: 0 y 1 se turnan
+C 0x4AED el hueco de vidas del jugador que entra
+C 0x4AF0 y se devuelve carry solo si al que entra le quedan vidas
+L 0x4AF5 PARPADEA_EL_JUGADOR  Enciende y apaga el rotulo del jugador que juega, cada 0x40 fotogramas
+C 0x4AF8 el rotulo del jugador que juega parpadea cada 0x40 fotogramas
+C 0x4B08 el rotulo se enciende y se apaga alternando dos parejas de caracteres
+L 0x4B08 PARPADEO_ENCIENDE  
+L 0x4B12 PARPADEO_APAGA  
+L 0x4B13 PARPADEO_ESCRIBE  
+C 0x4B1F dos casillas: el rotulo entero
+L 0x4B1F PARPADEO_SUBE  
+C 0x4B25 en la demo no se puntua
+L 0x4B25 SUMA_PUNTOS  Suma BC en BCD a los puntos del jugador que juega
+C 0x4B2A los puntos son tres bytes BCD, el mas alto primero
+L 0x4B34 SUMA_PUNTOS_YA  
+C 0x4B35 se suma en BCD, del byte bajo al alto, con daa detras de cada suma
+C 0x4B3D sin acarreo no hace falta tocar el byte alto
+C 0x4B3E y el acarreo se propaga al byte de las centenas de millar
+C 0x4B45 0x7800 es el arranque de la tabla de nombres
+C 0x4B4B la fila del marcador se borra en los tres tercios
+C 0x4B4E B a cero son 256 casillas
+L 0x4B4E BORRA_FILA_BUCLE  
+L 0x4B57 BORRA_EL_AREA_DE_JUEGO  Las 24 filas de 24 columnas
+L 0x4B59 BORRA_AREA_CON_C  
+C 0x4B5E el area de juego son 24 filas de 24 columnas
+L 0x4B5E BORRA_AREA_FILA  
+C 0x4B66 de una fila a la siguiente van 32 casillas, no 24
+L 0x4B6E CHOCAN  Compara las posiciones DE y BC con el rectangulo que dice la tabla de 0x4EA0; devuelve carry si se tocan
+C 0x4B6F cada clase de choque tiene su rectangulo en la tabla de 0x4EA0
+C 0x4B78 con margen 0 y 1 basta comparar; de 2 en adelante el rectangulo no es simetrico
+C 0x4B7C la distancia en Y tiene que caer entre los dos limites de la tabla
+C 0x4B85 y la distancia en X, entre los otros dos
+C 0x4B8F dentro de los cuatro limites: se tocan
+L 0x4B8F CHOCAN_SI  
+C 0x4B91 y si no, carry a cero
+L 0x4B91 CHOCAN_NO  
+C 0x4B93 con el rectangulo torcido hay que mirar los dos lados por separado
+L 0x4B93 CHOCAN_GRANDE  
+L 0x4B9D CHOCAN_GRANDE_X  
+C 0x4BA1 y lo mismo con la otra coordenada
+L 0x4BA1 CHOCAN_GRANDE_Y  
+L 0x4BAB CHOCAN_GRANDE_Y2  
+C 0x4BB1 los caracteres del fondo se suben con sus copias desplazadas
+L 0x4BB1 SUBE_CARACTERES_GIRADOS  Sube a la VRAM un juego de caracteres y, detras, sus copias desplazadas lateralmente; con eso el fondo se mueve de dos en dos o de cuatro en cuatro pixeles sin tocar la tabla de nombres
+C 0x4BB2 primero el bloque original va al taller de 0xE400
+C 0x4BB9 se sube tal cual
+C 0x4BBC y luego se desplaza y se vuelve a subir, tantas veces como diga 0xE00A
+C 0x4BC1 tantos bloques como diga B
+L 0x4BC4 COPIA_AL_TALLER  
+C 0x4BC7 ocho bytes: un caracter
+L 0x4BC7 COPIA_AL_TALLER_BUCLE  
+C 0x4BCD el 0x11 cierra cada bloque de caracteres
+C 0x4BD1 el 0x11 se copia tambien, para cerrar el taller
+L 0x4BD4 DESPLAZA_LOS_CARACTERES  
+C 0x4BD7 sin desplazamiento apuntado se hacen tres vueltas
+L 0x4BDD DESPLAZA_UNA_VUELTA  
+C 0x4BE1 los ocho bytes del caracter, uno a uno
+L 0x4BE1 DESPLAZA_CARACTER  
+L 0x4BE3 DESPLAZA_BYTE  
+C 0x4BE6 0xE00A dice cuantas copias hacen falta, y de cuantos bits
+C 0x4BE9 dos bits por vuelta dan cuatro copias; cuatro bits dan dos
+C 0x4BF0 dos bits o cuatro, segun cuantas copias hagan falta
+L 0x4BF0 DESPLAZA_BITS  
+C 0x4BF4 ocho bytes por caracter, y lo que sale se guarda para el de al lado
+C 0x4BF6 lo que sale por la izquierda de un caracter entra por la derecha del anterior
+C 0x4C02 ocho bytes por caracter
+C 0x4C05 y se sigue hasta el 0x11 que cierra el bloque
+C 0x4C15 0xA0 bytes: los veinte caracteres que caben en el taller
+L 0x4C17 BORRA_EL_TALLER  
+C 0x4C1D el taller se sube de ocho en ocho bytes hasta dar con el 0x11
+L 0x4C1D SUBE_EL_TALLER  
+C 0x4C28 cada bloque son dos bytes de direccion, uno de cuantos y los datos detras
+L 0x4C28 CARGA_LISTA_DE_BLOQUES  C bloques seguidos de (direccion de VRAM, cuantos, datos)
+C 0x4C31 tantos bloques como diga C
+C 0x4C35 0xE039 lleva la casilla por la que va el rotulo
+L 0x4C35 PASO_DEL_ROTULO_DEL_TITULO  Mueve el rotulo que se desliza en la pantalla de titulo
+C 0x4C3F el primer tramo sube 0x22 casillas: una fila y dos columnas
+L 0x4C47 ROTULO_PASO_2  
+C 0x4C4A el segundo, 0x60: tres filas justas
+L 0x4C52 ROTULO_PASO_3  
+C 0x4C55 el tercero, 0x1E: casi una fila
+C 0x4C5D y el cuarto baja una fila entera
+L 0x4C5D ROTULO_PASO_4  
+C 0x4C62 el rotulo son dos casillas, que se pintan juntas
+L 0x4C65 ROTULO_GUARDA  
+C 0x4C69 0xE03B es lo que falta para el paso siguiente
+C 0x4C6C sin llegar a cero no toca mover
+C 0x4C72 el retardo de cada tramo sale de la lista de 0x4CC1
+L 0x4C7D ROTULO_CUENTA  
+C 0x4C7E cuatro pasos por tramo
+L 0x4C83 ROTULO_SALTA_LINEA  
+C 0x4C84 0x42 casillas: dos filas mas abajo y dos columnas a la derecha
+C 0x4C91 y el paso siguiente de la animacion
+C 0x4C96 y al llegar al sexto tramo, el rotulo se queda quieto
+C 0x4C99 al pasar de tramo se coge el retardo nuevo de la lista
+L 0x4C99 ROTULO_VUELVE  
+L 0x4CA8 ROTULO_RESTA  
+C 0x4CAD el rotulo se pinta con el caracter 0xFC, dos casillas por fila y dos filas
+L 0x4CAD ROTULO_PINTA_DOS  
+C 0x4CC7 copiar VRAM a VRAM, byte a byte, leyendo y escribiendo
+L 0x4CC7 COPIA_VRAM_A_VRAM  Copia 0xFFF bytes de la VRAM a otro sitio de la VRAM, byte a byte: asi los tres tercios de la pantalla quedan cargados iguales
+L 0x4CEB ESPERA  Deja A en 0xE018 y espera a que la interrupcion lo baje a cero. Cada punto son 32 fotogramas, no uno
+C 0x4CEE 0xE018 lo baja la interrupcion UNA VEZ CADA 32 fotogramas, no cada uno
+L 0x4CEF ESPERA_BUCLE  
+C 0x4CF4 0x7B00 es la tabla de atributos de los sprites
+L 0x4CF4 APAGA_LOS_SPRITES  Manda los 32 sprites fuera de la pantalla (Y = 0xD1)
+C 0x4CF7 0x80 bytes: los 32 sprites de cuatro bytes
+C 0x4CF9 se rellena entero con 0xD1, que como Y deja el sprite fuera de la pantalla
+L 0x4D02 LEE_POR_JUGADOR  Deja en A el byte de (HL + jugador), y deja HL apuntandolo
+L 0x4D0A ESCRIBE_PSG  B parejas (registro, valor) desde 0x4D19
+C 0x4D49 un dibujo del fondo: filas de tramos de (cuantos, caracter)
+L 0x4D49 PINTA_BLOQUE_DE_FONDO  Un dibujo del fondo, en filas de tramos repetidos: cuantas filas, y por fila cuantos tramos de (cuantos, caracter)
+L 0x4D4D PINTA_BLOQUE_FILA  
+L 0x4D50 PINTA_BLOQUE_TRAMO  
+C 0x4D51 cada tramo es una pareja (cuantos, caracter)
+C 0x4D60 y detras de la lista viene el salto a la fila siguiente
+C 0x4FEC 0xE108 cuenta los pasos del desplazamiento del fondo
+L 0x4FEC PASO_DEL_FONDO  
+C 0x4FF3 un paso de fondo cada dieciseis fotogramas
+C 0x4FFB el fondo se mueve en la direccion CONTRARIA a la del avion: mas ocho de dieciseis
+L 0x5003 FONDO_CUENTA  
+C 0x5008 el bit 0 de 0xE100 dice si el fondo esta acelerando
+C 0x5015 al acabar la aceleracion el bit 0 se queda solo
+L 0x5018 FONDO_LEE_VELOCIDAD  
+C 0x5029 los pasos impares redondean para el otro lado: asi las diagonales no cojean
+L 0x5030 FONDO_REDONDEA  
+C 0x5035 la direccion queda en tres bits, de 0 a 7
+L 0x5035 FONDO_DIRECCION  
+C 0x5036 ocho rumbos: los tres bits de abajo
+C 0x503A arriba y abajo no necesitan correccion
+C 0x503E lo mismo con el rumbo contrario
+C 0x5046 el bicho grande tambien se mueve con el fondo
+L 0x5046 FONDO_MUEVE_AL_JUGADOR  
+C 0x504A los tres bits altos de la ficha dicen de que clase es
+C 0x5057 el bit 2 de la ficha elige entre las dos tablas de desplazamiento
+C 0x5059 la tabla de desplazamientos: caracter y salto sobre la tabla de nombres
+L 0x5061 FONDO_LEE_TABLA  
+C 0x5063 dieciseis bytes por direccion, dos por cada uno de los ocho rumbos
+C 0x506C y dentro de cada tabla, dos bytes por rumbo
+C 0x5074 el salto es con signo: con el bit 7 puesto, hacia atras
+L 0x5079 FONDO_SUMA  
+C 0x507C y la ficha se queda con el caracter y la casilla nuevos
+C 0x5082 y el bicho grande se repinta en su casilla nueva
+C 0x5085 y las nueve nubes, una a una
+L 0x5085 FONDO_MUEVE_LAS_NUBES  
+C 0x5089 la nube 0 lleva la direccion que valen todas
+C 0x508B la nube 0 marca el rumbo, y las otras ocho la copian
+L 0x50A4 NUBES_GUARDA  
+C 0x50AA nueve nubes en el cielo
+C 0x50AC las nueve nubes se corren todas lo mismo
+L 0x50AC NUBE_SIGUIENTE  
+C 0x50B4 al llegar a la columna 24 la nube da la vuelta
+C 0x50BF y por la columna 31, que es la de la vuelta
+L 0x50BF NUBE_BORDE_DERECHO  
+C 0x50C4 se salta al otro lado sumando las 24 columnas del area
+L 0x50C9 NUBE_PON_L  
+L 0x50CA NUBE_MIRA_FILA  
+L 0x50D2 NUBE_ARRIBA  
+C 0x50D9 la casilla nueva se guarda en la ficha de la nube
+L 0x50D9 NUBE_GUARDA  
+C 0x50E4 el juego alterno de registros se usa para llevar dos punteros a la vez
+C 0x50E9 el dibujo de la nube depende de por donde se vuele: cuatro juegos de 24
+C 0x50F0 24 caracteres por juego
+L 0x50F0 NUBE_INDICE  
+L 0x50F7 NUBE_PATRONES  
+C 0x50FB y el segundo juego va en grupos de dieciseis
+C 0x5106 0xE22F avisa de que hay que repintar las nubes
+L 0x5106 PINTA_LAS_NUBES  
+C 0x510E nueve nubes otra vez
+C 0x5110 cada nube va por su cuenta: nueve fichas seguidas
+L 0x5110 PINTA_NUBE  
+C 0x5112 cada nube son tres bytes: su desplazamiento y su casilla
+C 0x511C la nube desplazada ocupa dos filas mas
+L 0x5120 PINTA_NUBE_SIN_DESPLAZAR  
+C 0x5121 sin desplazar son cuatro filas; desplazada, seis
+L 0x5123 PINTA_NUBE_FILAS  
+C 0x5125 cuatro casillas de ancho
+L 0x5127 PINTA_NUBE_FILA  
+L 0x512C PINTA_NUBE_PONE  
+C 0x512F aqui las nubes se escriben sin mirar lo que hay debajo
+L 0x512F PINTA_NUBE_BYTE  
+C 0x5137 al pasar de la columna 24 se vuelve al principio de la fila
+L 0x5145 PINTA_NUBE_SIGUE  
+L 0x5147 PINTA_NUBE_BAJA  
+C 0x5149 de una fila a la siguiente, 32 casillas
+C 0x514E y al pasar del ultimo tercio, al primero
+C 0x5152 0x78 es el primer tercio
+C 0x5154 cuatro filas por nube, o seis si va desplazada
+L 0x5154 PINTA_NUBE_CUENTA  
+C 0x515B tres bytes: la ficha de la nube siguiente
+C 0x5160 si el avion esta vivo, se le vuelve a poner el sprite encima
+L 0x5169 FONDO_ACELERA  
+C 0x516A la velocidad sube de uno en uno hasta el tope, que es 3
+C 0x5173 el fondo persigue a la direccion del avion, pero girado media vuelta
+L 0x5173 FONDO_GIRA  
+C 0x517F el giro del fondo no es instantaneo: hay una cuenta de por medio
+C 0x5187 el giro se apunta y se hace en la vuelta de despues
+L 0x5190 FONDO_GIRA_YA  
+C 0x5196 y al acabar el giro se vuelve a acelerar
+L 0x5196 FONDO_GUARDA_ESTADO  
+L 0x5220 PASO_DE_LOS_ACTORES  
+C 0x5227 la direccion del fondo vale para todos: todo se mueve a la vez
+C 0x522E la velocidad, en centesimas BCD: 0,33 y 0,67 hasta la epoca 3
+C 0x5235 y 0,49 y 0,83 de la epoca 4 en adelante, o sea un cuarto mas rapido
+L 0x5238 ACTORES_PRIMER_GRUPO  
+C 0x523B siete fichas en el primer grupo
+L 0x523D ACTORES_GRUPO_1  
+C 0x5240 diez bytes por ficha
+C 0x524D el pasajero se mueve como los demas, pero siempre a la velocidad lenta
+C 0x5262 en la epoca 1 este grupo son las bombas, y en las demas los misiles
+C 0x526A cuatro fichas en el segundo grupo
+L 0x526A ACTORES_GRUPO_2  
+L 0x526C ACTORES_GRUPO_2_UNO  
+C 0x5278 y de paso cambia la anchura de la ficha: tres bytes o nueve
+C 0x527E tres bytes por bomba, nueve por misil
+L 0x527E ACTORES_GRUPO_2_SIGUIENTE  
+C 0x528B y siete por disparo enemigo
+C 0x528E seis fichas en el tercero
+L 0x5290 ACTORES_GRUPO_3  
+C 0x5296 siete bytes por disparo
+C 0x529C solo se mueve la ficha si su estado es 0x80, o sea viva
+L 0x529C MUEVE_UN_ACTOR  Si la ficha esta viva, salta a la rutina de su direccion
+C 0x52A4 dieciseis rutinas, una por direccion de vuelo
+C 0x52AE cada ficha lleva dos bytes de acumulado y su sprite cuatro
+C 0x52B5 con la ficha libre solo hay que saltarse su hueco
+L 0x52B5 ACTOR_LIBRE  
+L 0x52DE VUELA_0  Arriba del todo
+C 0x52E5 en diagonal se suman las dos componentes, la alta y la baja
+L 0x52E5 VUELA_1  
+C 0x52EF y en las diagonales de 45 grados, la baja dos veces
+L 0x52EF VUELA_2  
+C 0x52F9 direccion 3: a la derecha, con poca subida
+L 0x52F9 VUELA_3  
+L 0x5303 VUELA_4  A la derecha del todo
+C 0x5306 direccion 4: a la derecha del todo
+C 0x530A direccion 5: a la derecha, con poca bajada
+L 0x530A VUELA_5  
+C 0x5314 direccion 6: abajo y a la derecha, a 45 grados
+L 0x5314 VUELA_6  
+C 0x531E hacia abajo tirando a la derecha, con la componente corta en X
+L 0x531E VUELA_7  
+L 0x5328 VUELA_8  Abajo del todo
+C 0x5329 direccion 8: abajo del todo
+C 0x532F direccion 9: hacia abajo, tirando a la izquierda
+L 0x532F VUELA_9  
+C 0x5339 direccion 10: abajo y a la izquierda, a 45 grados
+L 0x5339 VUELA_10  
+C 0x5343 direccion 11: a la izquierda, con poca bajada
+L 0x5343 VUELA_11  
+L 0x534D VUELA_12  A la izquierda del todo
+C 0x5350 direccion 12: a la izquierda del todo
+C 0x5354 direccion 13: a la izquierda, con poca subida
+L 0x5354 VUELA_13  
+C 0x535E direccion 14: arriba y a la izquierda, a 45 grados
+L 0x535E VUELA_14  
+C 0x5368 direccion 15: hacia arriba, tirando a la izquierda
+L 0x5368 VUELA_15  
+C 0x5372 la posicion tiene decimales: se lleva en BCD y `daa` detras de cada suma
+L 0x5372 SUMA_Y_ALTA  Suma la componente alta de la velocidad, en BCD, y acarrea a la casilla
+C 0x5378 y cuando pasa de 100 centesimas, el pixel avanza uno
+C 0x537D la componente baja, la de las direcciones rectas y las de 45 grados
+L 0x537D SUMA_Y_BAJA  
+C 0x5381 el `daa` es lo que convierte la suma en centesimas
+C 0x5388 y la alta, que es la corta: la que redondea las direcciones intermedias
+L 0x5388 RESTA_Y_ALTA  
+C 0x538C restar la componente corta es subir un poco
+C 0x5393 restar es lo mismo, pero hacia arriba o hacia la izquierda
+L 0x5393 RESTA_Y_BAJA  
+C 0x5397 y restar la larga, subir del todo o irse a la izquierda
+L 0x539E PASO_DEL_JUGADOR  
+L 0x53B6 JUGADOR_MIRA_MANDO  
+C 0x53B9 los cuatro bits bajos: las cuatro direcciones del mando
+C 0x53C0 el nibble del joystick, pasado a una de las dieciseis direcciones
+C 0x53C9 sin giro pendiente, B queda a cero
+C 0x53CB si ya se va por ahi, no hay nada que girar
+C 0x53CD B a uno: se gira en un sentido
+C 0x53D3 el giro va por el lado corto: como mucho ocho pasos
+L 0x53D7 JUGADOR_GIRA_MAS  
+L 0x53DB JUGADOR_MIRA_VUELTA  
+C 0x53DF y B a dos: en el otro
+L 0x53DF JUGADOR_GIRA_MENOS  
+C 0x53E3 la direccion se guarda en cuatro bits
+L 0x53E3 JUGADOR_CARGA_SPRITE  
+C 0x53E8 y el dibujo del avion se sube a la VRAM en cuanto cambia la direccion
+C 0x53ED cuatro rotaciones y una mas con acarreo: la direccion por 32
+C 0x53F9 0x20 bytes: los cuatro caracteres del sprite
+C 0x5400 la direccion nueva y el sentido del giro se guardan
+L 0x5401 JUGADOR_GUARDA_GIRO  
+C 0x5403 el caracter 0x0C: la casilla de debajo del avion, encendida
+L 0x5403 JUGADOR_PON_SPRITE  
+C 0x540C el avion NO se mueve: su sprite siempre en Y=0x5C, X=0x54
+C 0x5415 y el sprite queda en su patron y su color
+C 0x5418 la explosion son dos pasos, uno cada ocho fotogramas
+L 0x5418 JUGADOR_EXPLOTA  
+C 0x5419 los tres bits bajos son la cuenta
+C 0x541D y mientras no llegue a cero, se descuenta
+C 0x541F patron 0x0C: el segundo paso de la explosion
+L 0x541F JUGADOR_EXPLOTA_2  
+C 0x5426 estado 0xA4, o sea cayendo, con cuatro fotogramas
+L 0x542A JUGADOR_CAE  
+C 0x542B los tres bits bajos otra vez
+C 0x5431 el sprite se va a Y=0xD1, fuera de la pantalla
+L 0x5431 JUGADOR_CAE_2  
+C 0x5438 estado 0x90: esperando a revivir, con dieciseis fotogramas
+L 0x5444 JUGADOR_ESPERA_A_REVIVIR  
+C 0x5445 esta espera es de 0x1F, no de 7 como las otras dos
+L 0x544B JUGADOR_REVIVE  
+C 0x544F 0xE004 dice que se ha acabado la vida
+C 0x5452 y si ademas se acabo la partida, se avisa al programa principal
+C 0x5457 el aviso se consume y 0xE050 queda puesto
+C 0x546D con la demo, el "joystick" sale del propio codigo del cartucho
+L 0x546D MANDO_DE_LA_DEMO  Cuando juega la demo, el "mando" sale de leer el propio codigo del cartucho: el registro R elige un byte a partir de 0x539E y eso es lo que se toma por joystick
+C 0x5475 el desplazamiento sale de la direccion en la que ya se vuela
+C 0x5478 el registro R -el de refresco de la memoria- hace de azar
+C 0x547D y el byte que salga se mete tal cual en 0xE009
+L 0x5482 DISPARA  Saca un disparo por la casilla que le toca a la direccion de vuelo
+C 0x5486 el nibble bajo son las cuatro direcciones del mando
+C 0x5489 muerto no se dispara
+C 0x548E con el jugador estrellado no hay disparo
+C 0x5490 la casilla y el caracter con el que sale el disparo, segun la direccion
+C 0x5493 dos bytes por direccion: el desplazamiento y el caracter
+C 0x549A 0x79 es el byte alto: la tabla de nombres del ultimo tercio
+C 0x54A0 ocho disparos como mucho a la vez
+C 0x54A2 ocho fichas de disparo; si estan todas ocupadas, no sale
+L 0x54A2 DISPARA_BUSCA_HUECO  
+C 0x54A6 cuatro bytes por ficha de disparo
+C 0x54AD la ficha se queda con la casilla y el caracter
+L 0x54AD DISPARA_PON  
+C 0x54C1 el disparo solo suena si el canal 2 esta libre
+L 0x54C1 DISPARA_SUENA  
+C 0x54C6 y suena el disparo
+C 0x54CE nueve fotogramas dura el disparo
+C 0x54D2 la demo dispara siempre, sin mirar boton
+L 0x54D2 MIRA_EL_BOTON  Con la demo dispara siempre; con mando, hasta cuatro seguidos
+C 0x54D8 los bits 4 y 5 son los dos botones
+C 0x54DB los bits 4 y 5 son los dos botones
+C 0x54E3 con el mando, cuatro disparos seguidos como mucho
+C 0x54E6 y se apunta uno mas
+C 0x54E7 el disparo sale en la direccion en la que vuela el avion
+L 0x54E7 MIRA_BOTON_SI  
+C 0x54ED y al soltar el boton se rearma la cuenta
+L 0x54ED MIRA_BOTON_NO  
+C 0x5511 los ocho disparos, uno a uno
+L 0x5511 MUEVE_LOS_DISPAROS  Los ocho, uno a uno: borra la casilla y salta a la rutina de su direccion
+C 0x5514 ocho fichas de disparo
+L 0x5516 MUEVE_DISPARO  
+C 0x5519 la ficha a cero es un hueco libre
+L 0x5530 MUEVE_DISPARO_DESPACHA  
+C 0x5534 dieciseis rutinas, una por direccion de vuelo del disparo
+L 0x553D MUEVE_DISPARO_SIGUIENTE  
+C 0x553F cuatro bytes por ficha de disparo
+C 0x5545 el `jp (hl)` que remata el salto por tabla
+L 0x5545 SALTA_A_HL  El `jp (hl)` que usan los despachadores
+L 0x5567 DISPARO_ARRIBA  
+C 0x556B por encima de la fila 0x78 el disparo se ha salido por arriba
+L 0x556B DISPARO_MIRA_FILA  
+C 0x5570 y arriba del todo el dibujo es el 6
+L 0x5570 DISPARO_PON_CARACTER  
+C 0x5572 antes de escribir, mirar: si la casilla ya no es cielo, no se pinta
+L 0x5572 DISPARO_ESCRIBE  Antes de pintar mira lo que hay en la casilla: si no es fondo, el disparo no se dibuja
+C 0x5582 la ficha se rellena hacia atras: caracter, columna y fila
+L 0x5582 DISPARO_GUARDA  
+C 0x558C y si el disparo se ha salido, se apaga
+L 0x558C DISPARO_APAGA  
+L 0x5590 DISPARO_1  
+C 0x5594 al cambiar de dibujo hay que corregir la casilla, porque el punto se mueve dentro
+L 0x559A DISPARO_1_FILA  
+C 0x559F el dibujo 7 es el paso siguiente hacia arriba
+L 0x55A3 DISPARO_2  
+L 0x55A6 DISPARO_2_SUMA  
+C 0x55A9 direccion 3: una columna a la derecha, y una fila arriba si toca cambiar de dibujo
+L 0x55A9 DISPARO_3  
+C 0x55B4 direccion 4: a la derecha del todo, sin cambiar de fila
+L 0x55B4 DISPARO_4  
+L 0x55B5 DISPARO_4_COLUMNA  
+C 0x55B7 los cinco bits bajos son la columna
+C 0x55B9 pasada la columna 24 el disparo se ha salido por el lado
+C 0x55BD el dibujo 8 es el que va a la derecha
+C 0x55C1 el dibujo cambia cada dos pasos, y con el la casilla
+L 0x55C1 DISPARO_5  
+C 0x55C7 y al cambiar de dibujo, la casilla se corre una fila
+C 0x55D2 el dibujo 1 mira a la derecha y abajo
+C 0x55D6 direccion 6: a 45 grados, una fila y una columna de golpe
+L 0x55D6 DISPARO_6  
+L 0x55DF DISPARO_6_PON  
+C 0x55E3 direccion 7: baja una fila, y de vez en cuando corre una columna
+L 0x55E3 DISPARO_7  
+C 0x55EF direccion 8: abajo del todo, una fila por paso
+L 0x55EF DISPARO_8  
+L 0x55F3 DISPARO_8_FILA  
+C 0x55F4 y pasada la fila 0x7B se ha salido por abajo
+C 0x55F8 el dibujo 2 es el que va hacia abajo
+C 0x55FD direccion 9: baja tirando a la izquierda
+L 0x55FD DISPARO_9  
+C 0x560A se mira que la casilla siga dentro por los dos lados
+L 0x560A DISPARO_9_COLUMNA  
+C 0x560B los cinco bits bajos son la columna
+C 0x5618 el dibujo 3 mira abajo y a la izquierda
+C 0x561D direccion 10: a 45 grados hacia abajo y a la izquierda
+L 0x561D DISPARO_10  
+L 0x5620 DISPARO_10_SUMA  
+C 0x5623 direccion 11: a la izquierda, bajando de vez en cuando
+L 0x5623 DISPARO_11  
+C 0x562F direccion 12: a la izquierda del todo
+L 0x562F DISPARO_12  
+C 0x5630 direccion 12: si se sale por la izquierda, se apaga
+L 0x5630 DISPARO_12_COLUMNA  
+C 0x5639 el dibujo 4 es el que va a la izquierda
+C 0x563E direccion 13: a la izquierda, subiendo de vez en cuando
+L 0x563E DISPARO_13  
+C 0x5649 el dibujo 5 mira arriba y a la izquierda
+L 0x5649 DISPARO_13_PON  
+C 0x564E direccion 14: a 45 grados hacia arriba y a la izquierda
+L 0x564E DISPARO_14  
+C 0x565C direccion 15: sube tirando a la izquierda
+L 0x565C DISPARO_15  
+C 0x566C sin bicho en pantalla no hay nada que mover
+L 0x566C PASO_DEL_BICHO_GRANDE  
+C 0x5673 los tres bits altos del byte dicen que clase de orden es
+L 0x5684 BICHO_GRANDE_SUENA  
+C 0x5685 el sonido del bicho manda sobre lo que este sonando, salvo algo mas urgente
+C 0x568F la prioridad 6 no pisa lo que suene por encima
+L 0x5693 BICHO_GRANDE_PIDE_SONIDO  
+C 0x5695 el bicho grande tiene su propio sonido, con prioridad 6
+C 0x569B la casilla y el dibujo del bicho estan en su ficha
+L 0x569B BICHO_GRANDE_MUEVE  
+C 0x56A3 la tabla de 0x5776 dice, para cada dibujo, cual va detras y si se corre una casilla
+C 0x56A6 dos bytes por dibujo
+C 0x56B2 el dibujo nuevo y la casilla nueva se guardan en la ficha
+L 0x56B2 BICHO_GRANDE_GUARDA  
+C 0x56B7 primero se borra el dibujo de antes y luego se pinta en la casilla nueva
+L 0x56B7 BICHO_GRANDE_PINTA  Borra el dibujo de antes y lo vuelve a poner en la casilla nueva
+C 0x56C1 si el bicho llega a la columna 24 o 26, se ha salido
+C 0x56C2 los cinco bits bajos son la columna
+C 0x56CD y lo mismo si se pasa del ultimo tercio por arriba
+C 0x56DA al salirse por el borde, la fase se da por terminada
+L 0x56DA BICHO_GRANDE_SE_VA  Al salirse por el borde, la fase se da por acabada
+C 0x56E6 la fase se cierra con cinco enemigos de propina
+L 0x56E6 BICHO_GRANDE_MARCA  
+C 0x56EA y quedan puestos los dos avisos de fase acabada
+L 0x56F1 BICHO_GRANDE_DIBUJO  
+C 0x56F2 24 caracteres por dibujo: seis de ancho por cuatro de alto
+C 0x56F9 24 caracteres de un dibujo al siguiente
+L 0x56F9 BICHO_GRANDE_INDICE  
+C 0x5700 cuatro filas de seis
+L 0x5700 PINTA_BLOQUE_EN_NOMBRES  Pinta C filas de seis caracteres en la tabla de nombres, saltandose lo que caiga fuera del area de juego
+L 0x5702 PINTA_BLOQUE_FILA_2  
+C 0x5705 las casillas que caen fuera del area de juego no se pintan
+L 0x5705 PINTA_BLOQUE_CASILLA  
+C 0x5711 la fila 0x77 es la de arriba, la del marcador: tampoco se pinta
+C 0x571B y la casilla siguiente, a la derecha
+L 0x571B PINTA_BLOQUE_SIGUIENTE  
+L 0x5729 PINTA_BLOQUE_FUERA  
+L 0x572B PINTA_BLOQUE_BAJA  
+C 0x572C los tres bits bajos son la cuenta atras de este paso
+L 0x5732 PINTA_BLOQUE_CUENTA  
+C 0x5736 0xE3DA y 0xE3DE son los bytes de dibujo de dos sprites
+L 0x573E PINTA_BLOQUE_VUELTA  
+C 0x5745 la Y 0xD1 deja el sprite fuera de la pantalla
+L 0x5745 PINTA_BLOQUE_AJUSTA  
+C 0x574A y la orden pasa a ser la 0xF0
+L 0x5755 PINTA_BLOQUE_SALTA  
+C 0x5756 aqui la cuenta atras es de cinco bits, que es una espera mucho mas larga
+L 0x575C PINTA_BLOQUE_SALTA_2  
+C 0x5764 0xE050 puesto: el jugador se ha estrellado
+C 0x5767 el bicho ya no esta, y el avion vuelve a mirar hacia arriba
+L 0x5767 PINTA_BLOQUE_FIN  
+L 0x5786 PASO_DE_LOS_DISPAROS_ENEMIGOS  
+C 0x578C seis disparos enemigos como mucho
+C 0x578E las fichas libres se saltan, pero el sprite avanza igual
+L 0x578E PASO_DE_UN_DISPARO_ENEMIGO  
+C 0x5797 cada disparo lleva sus dos cuentas atras, una por coordenada
+C 0x579E siete bytes por ficha de disparo enemigo
+L 0x579E DISPARO_ENEMIGO_SIGUIENTE  
+L 0x57A4 PASO_DE_LAS_BOMBAS  Las cuatro fichas de 0xE260, que solo se usan en la epoca 1: las bombas que sueltan los aviones al pasar por arriba
+C 0x57AA cuatro fichas de bomba
+L 0x57AC PASO_DE_UNA_BOMBA  
+C 0x57B2 volando
+C 0x57B6 o reventando, que es una cuenta atras y a la basura
+C 0x57BB los tres bits bajos son la cuenta de la explosion
+L 0x57C2 BOMBA_SE_APAGA  
+L 0x57C9 BOMBA_CAE  Recorre la trayectoria de 0x57F7, paso a paso
+C 0x57CE la caida esta tabulada: setenta y dos parejas, dos bytes por paso
+C 0x57D1 dos bytes por paso
+C 0x57DB y el avance en X va en un sentido o en el otro segun el bit 0
+C 0x57DF el `neg` da la vuelta al avance
+C 0x57E1 el avance en X se le suma a la casilla de la bomba
+L 0x57E1 BOMBA_GUARDA_X  
+C 0x57E9 tres bytes por ficha de bomba, que es la ficha mas pequena de todas
+L 0x57E9 BOMBA_SIGUIENTE  
+L 0x5887 PASO_DEL_PASAJERO  
+C 0x588D sin pasajero en pantalla no hay nada que hacer
+C 0x5890 el paracaidista baja un pixel por fotograma, y nada mas
+C 0x5895 y si se sale por abajo, se apaga
+C 0x589E el pasajero parpadea entre dos caracteres cada 64 fotogramas
+C 0x58A1 el bit 6 del contador de fotogramas: cambia de dibujo cada 64
+L 0x58A9 PASAJERO_PARPADEA  
+L 0x58AC PASO_DE_LOS_MISILES  
+C 0x58B2 cuatro misiles como mucho
+C 0x58B4 los cuatro misiles, uno detras de otro
+L 0x58B4 PASO_DE_UN_MISIL  
+C 0x58B6 cada misil, en su estado
+C 0x58B7 los tres bits altos: 0x80 vivo, 0xC0 muriendo
+C 0x58C2 los tres bits bajos son la cuenta de la explosion
+L 0x58C9 MISIL_APAGA  
+C 0x58CB la Y 0xD1 deja el sprite fuera de la pantalla
+L 0x58CE MISIL_SIGUIENTE_FICHA  
+C 0x58D3 el misil suena al nacer, con prioridad 14
+L 0x58D3 MISIL_VIVO  
+C 0x58D4 en la epoca 5 no suena
+C 0x58E9 catorce fotogramas de sonido
+L 0x58EC ENEMIGO_MIRA_CUENTA  
+C 0x58EE el byte 1 es una cuenta con signo, como en los comportamientos 3 y 4
+C 0x58F2 la cuenta sube hasta cero, que es cuando toca apuntar
+C 0x58F5 en negativo esta girando; en positivo, volando derecho
+L 0x58FD ENEMIGO_SIGUE_IGUAL  
+C 0x5901 el misil apunta al centro de la pantalla, que es donde esta el avion
+L 0x5901 ENEMIGO_APUNTA_AL_CENTRO  
+C 0x5909 todavia no mira al centro: gira un octavo y espera ocho fotogramas
+C 0x590E ocho rumbos: los tres bits bajos
+L 0x5911 ENEMIGO_PON_SPRITE  
+C 0x5914 los misiles van de dos en dos pixeles
+C 0x591E el patron del sprite sale de la direccion, por cuatro, mas 0x40
+C 0x5925 al llegar a la direccion buena, dispara
+L 0x5925 ENEMIGO_DISPARA  
+C 0x592F los dos bits bajos son la cuenta entre fotograma y fotograma
+L 0x5937 ENEMIGO_CAMBIA_FOTOGRAMA  
+C 0x5938 0x10 fotogramas hasta el paso siguiente
+C 0x593E el misil sigue por donde ya iba
+L 0x593E MISIL_MUEVE  
+C 0x5947 nueve bytes por ficha de misil
+L 0x5947 MISIL_SIGUIENTE  
+C 0x594C cuatro misiles
+C 0x5951 la mitad de todos los despachadores: HL = tabla[A]
+L 0x5951 LEE_PALABRA_DE_TABLA  HL = la palabra numero A de la tabla que hay en HL; es la primera mitad de todos los despachadores
+C 0x595A las cuentas de salto que usan las fichas: 4, 7, 9, 10 y 32 bytes
+L 0x595A SUMA_4_A_HL  
+L 0x595E SUMA_7_A_HL  
+L 0x5962 SUMA_9_A_HL  
+L 0x5966 SUMA_10_A_HL  
+L 0x596A SUMA_32_A_HL  Una fila entera de la tabla de nombres
+L 0x596C SUMA_A_HL_SALTO  
+L 0x596F HUMO_DEL_BICHO_GRANDE  Cuando el bicho lleva impactos encima, le pone un sprite de humo que va a peor. No borra nada: el nombre de antes estaba mal
+C 0x5975 el bicho grande solo humea si esta vivo
+C 0x597E sin impactos encima, el bicho no echa humo
+C 0x5982 los cinco bits bajos son la columna
+C 0x5984 tres rotaciones: la columna por ocho, que son los pixeles
+C 0x5987 la casilla del bicho, pasada a pixeles, con medio caracter de correccion
+C 0x598B los dos desplazamientos de DE con acarreo bajan la fila a pixeles
+C 0x5998 ocho rutinas, una por dibujo del bicho: cada una corre el humo a su sitio
+L 0x59B1 HUMO_FUERA_DE_PANTALLA  
+L 0x59B3 HUMO_PON_PATRON  
+C 0x59B5 el patron 0x7C no lleva dibujo fijo: se le suben 32 bytes nuevos cada vez
+C 0x59B8 el 0x0F es el color del humo
+C 0x59C0 0x20 bytes: los cuatro caracteres del sprite grande
+C 0x59C2 con seis impactos o mas, el humo pasa a los dibujos gordos
+C 0x59C9 y alterna entre dos cada ocho fotogramas
+C 0x59D7 muy tocado, el humo alterna entre los dos dibujos gordos
+L 0x59D7 HUMO_MUY_TOCADO  
+L 0x59E6 HUMO_SUBE_A_VRAM  
+C 0x59FA los ocho dibujos del bicho no llevan el humo en el mismo sitio
+L 0x59FA SPRITE_DERECHA_4  
+C 0x59FB cuatro pixeles: medio caracter
+C 0x59FE con el dibujo 0 el humo va sin correr
+L 0x59FE SPRITE_QUIETO  
+L 0x59FF SPRITE_ARRIBA_4  
+L 0x5A04 SPRITE_ABAJO_4  
+L 0x5A0A SPRITE_ARRIBA_2  
+L 0x5A0F SPRITE_ARRIBA_2_DERECHA  
+L 0x5A14 SPRITE_ABAJO_2  
+L 0x5A19 SPRITE_ABAJO_2_DERECHA  
+C 0x5A1E el disparo enemigo mueve las dos coordenadas con la misma cuenta
+L 0x5A1E CUENTA_ATRAS_DEL_DISPARO_ENEMIGO  
+C 0x5A23 cada coordenada tiene su cuenta atras y su recarga: asi salen las diagonales
+L 0x5A23 CUENTA_ATRAS_PASO  
+C 0x5A2A la recarga se copia sobre la cuenta
+C 0x5A2E y cuando se agota, un pixel para ese lado
+C 0x5A31 la direccion es de ocho, no de dieciseis: los sprites no afinan tanto
+L 0x5A31 MUEVE_SPRITE  Mueve la posicion (Y, X) de DE en la direccion C, con paso B
+C 0x5A32 ocho rumbos en la tabla de 0x5A6C
+C 0x5A36 dos bytes por rumbo
+C 0x5A3D si el sprite se ha ido de la pantalla, la ficha se libera
+L 0x5A3D APAGA_SI_SE_SALE  Si el sprite se ha ido de la pantalla, lo manda a Y=0xD1 y libera la ficha
+C 0x5A3E por debajo de Y=0xB0 esta dentro; por encima, se ha salido por abajo
+C 0x5A44 y 0xD1 es la marca de "ya estaba fuera"
+C 0x5A4C la ficha se libera mandando su sprite a Y=0xD1
+L 0x5A4C APAGA_SPRITE  
+C 0x5A50 y la ficha queda libre
+L 0x5A65 APAGA_DESCUENTA  
+L 0x5A67 SIGUIENTE_SPRITE  
+C 0x5A7C B es la velocidad en pixeles, la misma para las dos coordenadas
+L 0x5A7C MUEVE_ARRIBA  
+C 0x5A81 en diagonal se mueven las dos coordenadas
+L 0x5A81 MUEVE_ARRIBA_DERECHA  
+L 0x5A84 MUEVE_DERECHA  
+C 0x5A88 el `inc de` deja el puntero en la X
+L 0x5A88 MUEVE_DERECHA_SOLO  
+L 0x5A8B MUEVE_ABAJO_DERECHA  
+L 0x5A91 MUEVE_ABAJO  
+L 0x5A96 MUEVE_ABAJO_IZQUIERDA  
+L 0x5A99 MUEVE_IZQUIERDA  
+L 0x5A9D MUEVE_IZQUIERDA_SOLO  
+L 0x5AA0 MUEVE_ARRIBA_IZQUIERDA  
+L 0x5AA5 DIRECCION_AL_CENTRO  Deja en A la direccion (0..7) que va de la posicion DE al centro de la pantalla, que es donde vuela siempre el avion del jugador
+C 0x5AAC 0x60 es el centro en las dos coordenadas
+C 0x5AB4 con la diferencia de las dos distancias se afina el octavo
+C 0x5AB8 el signo dice de que lado esta
+C 0x5ABE por encima y a menos de 0x20 de distancia, se baja recto
+L 0x5ABE AL_CENTRO_ARRIBA  
+C 0x5AC4 el rumbo 3 es hacia abajo
+C 0x5ACE y si no, en diagonal
+L 0x5ACE AL_CENTRO_DIAGONAL  
+L 0x5AD2 AL_CENTRO_DERECHA  
+C 0x5AD3 el rumbo 1 es la diagonal de arriba a la derecha
+C 0x5AD6 la suma de las dos distancias decide entre recto y diagonal
+C 0x5ADC por debajo de 0xA0 la diferencia manda, y se va en diagonal
+C 0x5ADE el rumbo 1 tambien vale para la diagonal larga
+C 0x5AE6 por debajo del centro, mirando si esta a la derecha o a la izquierda
+L 0x5AE6 AL_CENTRO_ABAJO  
+C 0x5AEF con la suma de las dos distancias se decide entre recto y diagonal
+C 0x5AF9 el rumbo 6 es la diagonal de abajo a la izquierda
+C 0x5AFD por la izquierda hay que afinar mas: se compara la distancia mayor con la menor
+L 0x5AFD AL_CENTRO_IZQUIERDA  
+C 0x5B0B la mayor de las dos distancias contra la menor: eso da los octavos
+L 0x5B0B AL_CENTRO_AFINA  
+C 0x5B0D el rumbo 7 es hacia la izquierda
+C 0x5B1B el rumbo 4 es hacia la derecha
+L 0x5B1B AL_CENTRO_ABAJO_DERECHA  
+L 0x5B1D AL_CENTRO_SALIDA  
+C 0x5B20 el paso que lleva al centro: la distancia mayor partida por la menor
+L 0x5B20 VECTOR_AL_CENTRO  Calcula el paso (Y, X) que lleva de la posicion DE al centro, dividiendo la distancia mayor entre la menor
+C 0x5B2B el 3 y el 1 son los dos sentidos en Y
+C 0x5B35 se guarda la distancia en X, ya en positivo
+L 0x5B35 VECTOR_RESTA_X  
+C 0x5B3F la mayor de las dos distancias va en H y la menor en L
+L 0x5B3F VECTOR_ORDENA  
+C 0x5B47 dividir la mayor entre la menor da el paso de la coordenada corta
+C 0x5B4A la coordenada larga avanza un pixel cada vez
+L 0x5B4F VECTOR_Y_MANDA  
+C 0x5B55 el paso se guarda dos veces: una por coordenada
+L 0x5B55 VECTOR_GUARDA  
+C 0x5B5A la Y en dos sitios y la X en otros dos: la ficha lleva pareja de cuentas
+C 0x5B63 el paso al centro se guarda en la ficha, y ya vuela solo
+L 0x5B63 PON_DISPARO_ENEMIGO  Deja la ficha con el paso que lleva al centro y el tiempo de vuelo
+C 0x5B6F el segundo componente va tres bytes mas alla
+L 0x5B6F DISPARO_ENEMIGO_GUARDA  
+C 0x5B73 y solo se usa si la direccion pide las dos coordenadas
+C 0x5B78 dividir a base de restar
+L 0x5B78 DIVIDE  Divide H entre L por restas y deja el cociente en A
+C 0x5B86 ocho vueltas, un bit por vuelta
+L 0x5B86 DIVIDE_BUCLE  
+C 0x5B8F la resta que decide si el bit del cociente es 1 o 0
+C 0x5B97 la resta ha salido: el bit del cociente es 1
+C 0x5B99 ocho bits de cociente
+L 0x5B99 DIVIDE_FIN  
+C 0x5B9E en las epocas 1 y 2 no hay misiles de estos
+L 0x5B9E SUELTA_DOS_MISILES_DE_ABAJO  De la epoca 3 en adelante, uno de cada treinta y dos enemigos trae ademas dos misiles que suben desde las dos esquinas de abajo (tabla de 0x5C03)
+C 0x5BAA uno de cada treinta y dos enemigos los trae
+C 0x5BAF y se apunta uno mas
+C 0x5BB0 dos misiles, y la tabla dice por donde y hacia donde
+C 0x5BBC dos huecos de misil para estos
+L 0x5BBE MISIL_DE_ABAJO_BUSCA_HUECO  
+L 0x5BC2 MISIL_DE_ABAJO_SIGUIENTE  
+C 0x5BC5 nueve bytes por ficha de misil
+L 0x5BCB MISIL_DE_ABAJO_PON  
+C 0x5BCD estado 0x83: vivo, y con las dos banderas puestas
+C 0x5BD0 el byte 1 a cero: cuenta puesta, sin girar
+C 0x5BD3 la tabla la lleva el juego alterno de registros
+C 0x5BD9 el byte 2 de la ficha es la direccion en la que va el misil
+C 0x5BE9 color 1 salvo en la epoca 5
+C 0x5BF1 que va de amarillo, como todo lo suyo
+C 0x5BF8 y a por el segundo misil de los dos
+L 0x5BF8 REFUERZO_OTRO  
+C 0x5C09 los ocho disparos contra todo lo que hay en pantalla
+L 0x5C09 MIRA_LOS_CHOQUES  
+C 0x5C0C ocho disparos del jugador
+L 0x5C0E CHOQUES_DE_UN_DISPARO  
+C 0x5C10 un disparo apagado no choca con nada
+C 0x5C1A de casilla de la tabla de nombres a coordenada en pixeles
+C 0x5C1D tres rotaciones: la columna por ocho, que son los pixeles
+C 0x5C22 la fila sale de dividir la direccion entre 32, y de ahi la altura
+C 0x5C2C el byte 3 es cual de los ocho dibujos lleva el disparo
+C 0x5C3A primero, contra los siete aviones de la epoca
+C 0x5C40 seis fichas se miran aqui, aunque el grupo que mueve 0x523B tiene siete
+L 0x5C42 CHOQUE_CON_ACTOR  
+C 0x5C45 las fichas libres o reventando no cuentan
+C 0x5C4D con un margen de cero: los dos cuadrados de 16 tienen que solaparse
+C 0x5C58 patron 8 y color 8: el primer paso de la explosion
+C 0x5C62 menos en la epoca 5, que va de amarillo
+C 0x5C68 estado 0xC4: reventando, con la cuenta puesta
+L 0x5C68 ACTOR_TOCADO  Cincuenta puntos y la explosion
+C 0x5C6B derribar un actor son cincuenta puntos
+C 0x5C71 el sonido no se pisa si en el canal 3 hay algo mas urgente
+L 0x5C7F ACTOR_TOCADO_SONIDO  
+L 0x5C96 CHOQUE_ACTOR_SIGUIENTE  
+C 0x5C97 diez bytes por ficha
+C 0x5C9C cuatro bytes por sprite
+C 0x5CA4 luego, contra el bicho grande, que no es un sprite sino casillas
+C 0x5CAA el bicho solo choca mientras esta volando
+C 0x5CB3 la casilla del bicho, pasada a pixeles con su media casilla de correccion
+C 0x5CB6 tres rotaciones: la columna por ocho
+C 0x5CC8 la posicion del disparo se pasa del juego alterno al normal
+C 0x5CD1 en las epocas impares el bicho es mas ancho: margen 5 en vez de 1
+L 0x5CD9 CHOQUE_CON_EL_BICHO_GRANDE  
+C 0x5CE3 un impacto mas de los veinticuatro que aguanta
+C 0x5CE4 y se apunta el impacto
+C 0x5CE5 el bicho grande aguanta veinticuatro impactos
+C 0x5CEA los impactos vuelven a cero
+C 0x5CED y derribarlo son quinientos puntos
+C 0x5CF7 el canal 5 lleva el sonido de que el bicho revienta
+C 0x5CFD el bicho revienta
+C 0x5D03 y el disparo que lo remato se apaga
+C 0x5D06 dos explosiones, una encima de otra, porque el bicho ocupa el doble
+C 0x5D0D patron 0x10 y color 8: la explosion gorda
+C 0x5D1B en la epoca 5 la explosion va de amarillo
+C 0x5D1D la segunda explosion tapa la otra mitad del bicho
+L 0x5D1D BICHO_GRANDE_MUERE  
+C 0x5D21 la segunda, dieciseis pixeles mas a la derecha
+L 0x5D35 BICHO_GRANDE_EXPLOTA  
+C 0x5D3A y se borra de la tabla de nombres pintando encima el bloque de 0x68F6
+C 0x5D3D cuatro filas de bloque
+C 0x5D42 y se lleva por delante a todo lo que hay en pantalla
+C 0x5D4D y por ultimo contra lo que suelta la epoca: bombas en la 1
+L 0x5D4D CHOQUE_CON_LO_QUE_SUELTA_LA_EPOCA  
+C 0x5D59 cuatro bombas
+C 0x5D5B las cuatro bombas contra el disparo
+L 0x5D5B CHOQUE_CON_UNA_BOMBA  
+C 0x5D6A tres bytes por bomba
+L 0x5D6A CHOQUE_BOMBA_SIGUIENTE  
+C 0x5D6F cuatro bytes por sprite
+C 0x5D73 cuatro bombas
+C 0x5D78 y misiles de la 3 en adelante; en la 2 no hay nada de esto
+L 0x5D78 CHOQUE_CON_LOS_MISILES_2  
+C 0x5D86 cuatro misiles
+C 0x5D88 los cuatro misiles, uno a uno
+L 0x5D88 CHOQUE_MISIL_BUCLE  
+C 0x5D97 un misil derribado deja explosion, como los aviones
+L 0x5D97 MISIL_TOCADO  Quinientos puntos
+C 0x5D9C tambien revientan con su explosion
+L 0x5DAC MISIL_TOCADO_PUNTOS  
+C 0x5DAF los enemigos de la epoca valen quinientos puntos
+C 0x5DB7 nueve por misil
+L 0x5DB7 CHOQUE_MISIL_SIGUIENTE  
+C 0x5DB8 nueve bytes por misil
+L 0x5DC3 CHOQUE_FIN  
+C 0x5DC4 el siguiente de los ocho disparos
+L 0x5DC4 CHOQUE_DISPARO_SIGUIENTE  
+C 0x5DC5 cuatro bytes por ficha de disparo
+L 0x5DCE MATA_A_TODOS  Al morir el bicho grande se lleva por delante a todo lo que hay en pantalla
+C 0x5DD4 seis fichas otra vez, como en 0x5C40
+C 0x5DD6 los siete aviones se van todos a la vez
+L 0x5DD6 MATA_A_TODOS_BUCLE  
+C 0x5DE0 todos revientan a la vez, con la misma explosion
+C 0x5DE5 patron 8 y color 8: el primer paso de la explosion
+C 0x5DF5 el avion enemigo son diez bytes
+L 0x5DF5 MATA_A_TODOS_SIGUIENTE  
+C 0x5DF6 diez bytes por ficha
+C 0x5DFF tantas fichas como diga B
+C 0x5E01 y los doce sprites de todo lo demas, fuera de la pantalla
+C 0x5E04 doce sprites
+L 0x5E06 APAGA_LOS_DEMAS_SPRITES  
+C 0x5E08 cuatro bytes por atributo
+L 0x5E0E CHOQUE_CON_EL_PASAJERO  Recogerlo son quinientos puntos
+C 0x5E14 sin pasajero en pantalla no hay choque que mirar
+C 0x5E21 con el pasajero el margen es 3: se recoge con tocarlo de refilon
+C 0x5E28 el pasajero desaparece de la ficha
+C 0x5E29 y su sprite se va a Y=0xD1
+C 0x5E2B y recoger al pasajero, otros quinientos
+C 0x5E31 y si el canal 2 lleva algo mas urgente, se recoge sin sonido
+C 0x5E3E la prioridad se sube a 8
+L 0x5E3E PASAJERO_SONIDO  
+C 0x5E47 el avion del jugador contra el bicho grande
+L 0x5E47 CHOQUE_DEL_JUGADOR  Mira si el avion del jugador toca algo
+C 0x5E57 la casilla del bicho, pasada a pixeles, con medio caracter de correccion
+C 0x5E59 tres rotaciones: la columna por ocho
+C 0x5E5C y medio caracter mas para caer en el centro de la casilla
+C 0x5E7B los dos revientan
+C 0x5E84 patron 0x10 y color 8: la explosion gorda
+C 0x5E92 en la epoca 5 la explosion va de amarillo
+C 0x5E94 el segundo sprite de la explosion del avion
+L 0x5E94 CHOQUE_JUGADOR_SIGUIENTE  
+C 0x5E98 la segunda explosion, dieciseis pixeles a la derecha de la primera
+C 0x5EAC el jugador se lleva por delante todo lo que hay en pantalla
+L 0x5EAC CHOQUE_JUGADOR_MUERE  
+C 0x5EB4 y el bicho se borra de la tabla de nombres
+C 0x5EB7 cuatro filas de bloque
+C 0x5EBE 0xE052 avisa de que la partida se ha acabado
+L 0x5EC4 CHOQUE_JUGADOR_FIN  
+L 0x5EC5 CHOQUE_CON_LOS_AVIONES  El avion del jugador contra los siete aviones de la epoca
+C 0x5ECB seis fichas de avion
+L 0x5ECD CHOQUE_CON_UN_AVION  
+C 0x5ED0 solo chocan los aviones que estan volando
+C 0x5ED3 y solo los aviones que estan volando
+C 0x5EDD margen 3 tambien contra los aviones
+C 0x5EE9 el avion desaparece de su ficha
+C 0x5EEC y su sprite se va a Y=0xD1
+C 0x5EF0 diez bytes por ficha de avion
+L 0x5EF0 CHOQUE_AVION_SIGUE  
+C 0x5EF2 diez bytes por ficha
+L 0x5EFD CHOQUE_CON_LOS_DISPAROS_ENEMIGOS  
+C 0x5F03 seis disparos enemigos
+C 0x5F05 y ninguno con el estado a cero
+L 0x5F05 CHOQUE_CON_UN_DISPARO_ENEMIGO  
+C 0x5F12 y margen 2 contra los disparos, que son mas pequenos
+C 0x5F19 siete por disparo enemigo
+L 0x5F19 CHOQUE_DISPARO_ENEMIGO_SIGUIENTE  
+C 0x5F23 seis disparos
+C 0x5F2B cuatro fichas de lo que suelta la epoca
+L 0x5F2D CHOQUE_CON_EL_PASAJERO_2  
+C 0x5F30 y lo mismo con lo que suelta la epoca
+C 0x5F44 los tres bytes de la ficha del pasajero
+L 0x5F44 CHOQUE_PASAJERO_2  
+C 0x5F48 los cuatro bytes del sprite
+C 0x5F4D cuatro fichas
+C 0x5F55 cuatro misiles
+L 0x5F57 CHOQUE_PASAJERO_SIGUE  
+C 0x5F5A solo los misiles que estan volando
+C 0x5F64 el avion, otra vez en su sitio de siempre
+C 0x5F6E nueve bytes por ficha de misil, cuatro por sprite
+L 0x5F6E CHOQUE_CON_LOS_MISILES  
+C 0x5F78 cuatro misiles
+C 0x5F7B los cuatro misiles contra el avion
+L 0x5F7B CHOQUE_CON_UN_MISIL  
+C 0x5F7F el misil desaparece de su ficha
+C 0x5F85 patron 8: el primer paso de la explosion
+C 0x5F88 y al chocar con un misil, el avion se estrella
+L 0x5F88 CHOQUE_MISIL_SIGUE  
+C 0x5FA0 el avion del jugador se estrella, y su sonido se lleva por delante a los demas
+L 0x5FA0 MUERE_EL_JUGADOR  Sonido, explosion y el estado 0xC0
+C 0x5FAC el sonido del choque, con prioridad 3
+C 0x5FB2 los tres canales, con prioridad 2
+C 0x5FBE una ficha vale si su estado es 0x80; si no, no hay choque que mirar
+L 0x5FBE MIRA_SI_LA_FICHA_ESTA_VIVA  Devuelve carry y la posicion si la ficha de DE esta en juego
+C 0x5FC5 y de paso deja la posicion del sprite en DE
+C 0x5FCC y con carry, la ficha esta viva
+C 0x5FCE y si no, carry a cero
+L 0x5FCE FICHA_LIBRE  
+C 0x5FE0 el dibujo 1 tiene el punto tres pixeles mas abajo
+L 0x5FE0 PASO_ARRIBA_3  
+C 0x5FE4 el 2 lo tiene justo en la esquina, sin correccion
+L 0x5FE4 PASO_QUIETO  
+C 0x5FE5 el 3, seis pixeles
+L 0x5FE5 PASO_ARRIBA_6  
+L 0x5FEA PASO_ARRIBA_6_DERECHA_3  
+L 0x5FED PASO_DERECHA_3  
+L 0x5FF2 PASO_ARRIBA_6_DERECHA_6  
+L 0x5FF5 PASO_DERECHA_6  
+C 0x5FFA y el 8, tres abajo y seis a la derecha
+L 0x5FFA PASO_ARRIBA_3_DERECHA_6  
+C 0x6000 las siete fichas de 0xE2D0, una a una
+L 0x6000 PASO_DE_LOS_ACTORES_2  
+C 0x6006 siete fichas de actor
+L 0x6008 PASO_DE_UN_ACTOR  
+C 0x600B el estado va en los tres bits de arriba: 0 la ficha esta libre
+C 0x6011 0x80 es el actor volando, y ahi se va derecho al despachador
+C 0x6015 0xC0 es el actor reventando: se le acaba la cuenta y desaparece
+C 0x601A los tres bits bajos son la cuenta de la explosion
+C 0x6020 se acabo: la ficha queda libre y el sprite se manda a Y=0xD1, fuera
+L 0x6020 ACTOR_ARRANCA  
+C 0x602F uno menos de los que faltan por derribar en la fase
+L 0x602F ACTOR_CUENTA  
+C 0x6034 y uno menos de los que hay en pantalla ahora mismo
+L 0x6034 ACTOR_BAJA_CUENTA  
+L 0x6038 ACTOR_MIRA_TIEMPO  
+C 0x6039 los tres bits bajos son la cuenta
+L 0x603D ACTOR_BAJA_TIEMPO  
+C 0x6040 estado 0xA4: vuelve a la vida con la cuenta puesta
+L 0x6040 ACTOR_REARMA  
+C 0x6044 patron 0x0C: el primer dibujo del actor
+C 0x6059 el byte 1 de la ficha dice cual de los ocho comportamientos le toca
+L 0x6059 ACTOR_DESPACHA  
+C 0x605D ocho comportamientos, y cada ficha lleva el suyo
+L 0x6066 ACTOR_SIGUIENTE  
+C 0x6069 cada ficha son 16 bytes, y su sprite cuatro
+C 0x606C diez bytes por ficha
+C 0x6074 COMPORTAMIENTO 1: el byte 2 es la cuenta atras hasta el siguiente giro
+L 0x6074 COMPORTAMIENTO_1  Cambia de rumbo al azar cuando se le acaba la cuenta
+C 0x6077 y mientras no llegue a cero, no gira
+C 0x607C el estado guarda en su bit 0 hacia que lado gira este bicho
+C 0x6085 con el bit puesto sube dos y baja uno, o sea gira un octavo a la derecha
+C 0x6087 y sin el bit, baja uno: gira un octavo a la izquierda
+L 0x6087 COMPORTAMIENTO_1_RUMBO  
+C 0x6089 ocho rumbos: los tres bits de abajo
+C 0x608F la cuenta nueva sale del registro R: entre 8 y 23 fotogramas
+C 0x6091 los cuatro bits bajos del R: dieciseis valores
+C 0x6099 el patron del sprite es la direccion por cuatro, mas 0x20
+L 0x60A7 COMPORTAMIENTO_1_MUEVE  
+C 0x60AC este vuela de uno en uno
+C 0x60B2 este apunta al centro cada vez que se le acaba la cuenta
+L 0x60B2 COMPORTAMIENTO_2  Apunta al centro de la pantalla cada vez que se le acaba la cuenta
+C 0x60B6 COMPORTAMIENTO 2: la cuenta no se recarga, asi que da la vuelta sola
+C 0x60BC al llegar a cero vuelve a apuntar al centro, que es donde esta el avion
+L 0x60C6 COMPORTAMIENTO_2_MUEVE  
+L 0x60C7 COMPORTAMIENTO_2_PASO  
+C 0x60CA la direccion se saca del propio patron del sprite, al reves de antes
+C 0x60CF dos rotaciones y tres bits: el camino contrario al de 0x6099
+C 0x60D9 de la epoca 4 en adelante estos vuelan del doble de deprisa
+L 0x60E1 COMPORTAMIENTO_2_LANZA  
+L 0x60E5 COMPORTAMIENTO_3  Espera, apunta al centro y dispara
+C 0x60E8 COMPORTAMIENTO 3: la cuenta es con signo. Negativa quiere decir girando
+C 0x60EC subiendo hacia cero: ocho fotogramas de giro
+C 0x60F3 y en positivo baja de uno en uno hasta que toca volver a apuntar
+C 0x60F7 apunta al centro y mira si ya vuela hacia alli
+L 0x60F7 COMPORTAMIENTO_3_APUNTA  
+C 0x60FB si ya apunta al centro, dispara
+C 0x6103 y este dispara al llegar
+C 0x6108 ha disparado: 126 fotogramas hasta la proxima vez
+L 0x6115 COMPORTAMIENTO_3_SIGUE  
+C 0x6119 la misma maquina que el 3, pero dispara mucho mas
+L 0x6119 COMPORTAMIENTO_4  
+C 0x611C COMPORTAMIENTO 4: la misma maquina que el 3, pero dispara mucho mas
+C 0x6127 dos bajadas por vuelta: el giro va al doble
+L 0x612B COMPORTAMIENTO_4_ESPERA  
+L 0x612F COMPORTAMIENTO_4_APUNTA  
+L 0x6136 COMPORTAMIENTO_4_GIRA  
+C 0x6137 todavia no mira al centro: gira un octavo y se toma ocho fotogramas
+C 0x613C ocho rumbos: los tres bits de abajo
+C 0x613F mientras gira sigue avanzando, de dos en dos
+L 0x613F COMPORTAMIENTO_4_MUEVE  
+C 0x6143 mientras gira sigue avanzando, y de dos en dos
+C 0x614B el patron del sprite es el rumbo por cuatro, mas 0x20
+L 0x6151 COMPORTAMIENTO_4_DISPARA  
+C 0x615B 53 fotogramas de descanso entre disparo y disparo
+C 0x6162 y en la epoca 4, solo 32
+C 0x6168 el sprite se pone despues de disparar, no antes
+L 0x6168 COMPORTAMIENTO_4_FIN  
+L 0x6173 COMPORTAMIENTO_5  
+C 0x617A COMPORTAMIENTO 5: cada cinco fotogramas repasa lo que tenga pendiente
+C 0x617D y la cuenta vuelve a cinco
+C 0x6182 la direccion 2 es hacia la derecha y la 6 hacia la izquierda
+L 0x618A COMPORTAMIENTO_5_PASO  
+C 0x618E este solo se mueve en horizontal, un pixel por fotograma
+L 0x618E COMPORTAMIENTO_5_MUEVE  
+C 0x6194 y hacia la izquierda, un pixel al reves
+C 0x6196 este solo toca la X: es el que va en horizontal
+L 0x6196 COMPORTAMIENTO_5_FIN  
+C 0x619F este repasa cada cinco fotogramas, como el 5
+L 0x619F COMPORTAMIENTO_6  
+C 0x61A6 COMPORTAMIENTO 6: igual de cinco en cinco, pero este va en onda
+C 0x61A9 y la cuenta vuelve a cinco
+C 0x61AE la direccion 2 es a la derecha y la 6 a la izquierda
+L 0x61B6 COMPORTAMIENTO_6_PASO  
+L 0x61BC COMPORTAMIENTO_6_MUEVE  
+C 0x61BD el byte 3 es el paso de la onda, de 0 a 63
+C 0x61BF los seis bits bajos: 64 pasos de onda
+C 0x61C2 y la onda esta tabulada: 64 parejas de (cuanto baja, cuanto avanza)
+C 0x61C5 dos bytes por paso
+C 0x61D0 el bit 0 del estado dice si la onda avanza a la derecha o a la izquierda
+C 0x61D4 el `neg` da la vuelta al paso
+C 0x61D6 y este suma la Y de la onda
+L 0x61D6 COMPORTAMIENTO_6_FIN  
+L 0x61DE COMPORTAMIENTO_7  
+C 0x61E5 el byte 2 guarda por donde entro: eso decide la forma del recorrido
+C 0x61E7 COMPORTAMIENTO 7: el byte 4 es la cuenta, y se recarga con 32
+C 0x61EB treinta y dos fotogramas por tramo
+C 0x61EE y el byte 4 va contando los tramos
+C 0x61F1 en el tramo 2 el helicoptero se pone de perfil
+C 0x61FA 0x28 y 0x24 son los dos dibujos del helicoptero, mirando a cada lado
+C 0x61FC y mirando a un lado o a otro segun el bit 2
+C 0x6204 fuera del tramo 2 manda el bit 1
+L 0x6204 COMPORTAMIENTO_7_PASO  
+C 0x620D los dos dibujos de perfil, otra vez
+L 0x6215 COMPORTAMIENTO_7_GIRA  
+C 0x621A la bandera de disparar se apaga aqui, no en ACTOR_ATACA
+C 0x6221 con el bit 1 puesto se queda de frente, con el dibujo 0x20
+L 0x6221 COMPORTAMIENTO_7_CUENTA  
+C 0x6228 el tramo que toca decide si se mueve en Y o en X y hacia donde
+L 0x6228 COMPORTAMIENTO_7_RUMBO  
+C 0x6234 el 0xFF es -1: hacia atras
+L 0x6234 COMPORTAMIENTO_7_SIGUE  
+C 0x6238 en el tramo 1 hay cuatro entradas que siguen derechas
+L 0x6238 COMPORTAMIENTO_7_MIRA  
+C 0x623B con el tramo 1, cuatro de las ocho entradas siguen derechas
+C 0x624C y el 1 es hacia adelante
+L 0x624C COMPORTAMIENTO_7_MAS  
+C 0x6250 las entradas 4 y 5 se van al tope
+L 0x6250 COMPORTAMIENTO_7_MENOS  
+C 0x625A y las demas ajustan la X
+L 0x625A COMPORTAMIENTO_7_AJUSTA  
+L 0x6264 COMPORTAMIENTO_7_TOPE  
+C 0x6268 en el tramo 1 hay dos entradas que se paran en el tope
+L 0x6268 COMPORTAMIENTO_7_PON  
+L 0x6275 COMPORTAMIENTO_7_SONIDO  
+C 0x627A un pixel por fotograma
+L 0x627A COMPORTAMIENTO_7_FIN  
+C 0x627C los tramos pares corren la X
+L 0x627C COMPORTAMIENTO_7_MUEVE  
+C 0x6280 y los impares la Y
+L 0x6280 COMPORTAMIENTO_7_PASO2  
+L 0x6283 COMPORTAMIENTO_7_SALIDA  
+L 0x6289 COMPORTAMIENTO_8  
+C 0x628C COMPORTAMIENTO 8: el que vuela con una trayectoria tabulada
+C 0x6291 el byte 3 es el paso, de 0 a 15, y sube uno cada vez
+C 0x6293 los cuatro bits bajos: dieciseis pasos
+C 0x6295 dos bytes por entrada
+C 0x6297 una de las dos tablas de giro, a cara o cruz con el registro R
+L 0x62A3 COMPORTAMIENTO_8_PASO  
+C 0x62A4 cada entrada son dos bytes: cuanto dura el tramo y hacia donde gira
+C 0x62AC el primero recarga la cuenta
+C 0x62AF y el segundo se le suma a la direccion: +1 o -1, o sea un octavo
+C 0x62B1 ocho rumbos: los tres bits de abajo
+C 0x62B6 el patron es el rumbo por cuatro, mas 0x20
+L 0x62BF COMPORTAMIENTO_8_MUEVE  
+C 0x62C1 la direccion esta en el byte 4, no en el 3 como en los demas
+L 0x62C1 COMPORTAMIENTO_8_FIN  
+C 0x62C9 este vuela de uno en uno
+L 0x638F ACTOR_ATACA  Lo que el actor hace ademas de volar. Los bits 1 y 3 de su estado: el 1 le dispara al avion, el 3 suelta un misil. Se apagan al usarlos
+C 0x6390 sin ninguna de las dos banderas puestas, no hay nada que hacer
+C 0x639B la bandera se apaga: cada misil pide que se la vuelvan a poner
+C 0x63A0 hasta cuatro misiles a la vez, de nueve bytes cada uno
+C 0x63A8 hasta cuatro misiles; si estan los cuatro fuera, no sale ninguno
+L 0x63A8 MISIL_BUSCA_FICHA  
+C 0x63AF nueve bytes por ficha de misil
+C 0x63B2 cuatro fichas
+C 0x63B8 estado 0x83: el misil nace volando
+L 0x63B8 MISIL_PON  Monta la ficha del misil en 0xE2A0 y su sprite
+C 0x63C2 el misil sale exactamente de donde esta el actor
+C 0x63CC el patron del misil es su direccion por cuatro, mas 0x40
+C 0x63D5 en la epoca 5 el misil se pinta de otro color
+C 0x63DB el color 10 en vez del 1
+L 0x63DD MISIL_COLOR  
+C 0x63DE el sonido solo suena si el canal 3 esta libre o con algo menos urgente
+C 0x63EC la prioridad se sube a 12
+L 0x63EC MISIL_SONIDO  
+L 0x63F4 ACTOR_ATACA_SALIDA  
+L 0x63F7 ACTOR_DISPARA  Solo dispara si esta FUERA del recuadro del centro; dentro no, para no ametrallar al jugador a bocajarro
+C 0x63FC en la epoca 5 estos no disparan
+C 0x6401 a partir de la ronda 5 el recuadro donde no se dispara se hace mas grande
+C 0x6412 y con el bicho grande en pantalla, mas grande todavia
+L 0x6412 ACTOR_DISPARA_CAJA  
+C 0x6420 con el avion enemigo dentro del recuadro no se dispara
+L 0x6420 ACTOR_DISPARA_MIRA  
+C 0x6427 y tampoco si esta dentro por la otra coordenada
+L 0x6432 ACTOR_DISPARA_VALE  
+C 0x6433 la bandera se apaga: cada disparo pide que se la vuelvan a poner
+C 0x6438 hasta seis disparos enemigos a la vez, de siete bytes cada uno
+C 0x6440 y hasta seis disparos
+L 0x6440 ACTOR_DISPARA_SIGUIENTE  
+C 0x6447 siete bytes por ficha de disparo
+C 0x644A seis fichas
+C 0x6450 el disparo enemigo sale de la ficha del avion que lo tira
+L 0x6450 ACTOR_DISPARA_PON  
+C 0x6456 el disparo sale apuntando al centro, que es donde vuela el avion
+C 0x6461 el disparo enemigo sale apuntando al centro, y se mueve solo
+C 0x646E el patron 0x60 es el del disparo enemigo
+C 0x6471 y con su sonido propio
+C 0x6477 prioridad 5 en el canal 1
+C 0x647F SOLO EN LA EPOCA 1: el avion que lleva bomba la suelta al pasar por arriba
+L 0x647F SUELTA_LAS_BOMBAS  Solo en la epoca 1: el avion que lleva la bandera de bomba la suelta al pasar por una de las dos bandas de arriba
+C 0x648A seis fichas de avion
+C 0x648C la bandera de llevar bomba es el bit 2 del estado
+L 0x648C BOMBA_MIRA_ACTOR  
+L 0x6493 BOMBA_SIGUIENTE_ACTOR  
+C 0x6496 diez bytes por ficha
+C 0x6499 seis fichas
+C 0x649C tiene que estar en la franja de arriba, entre las alturas 0x10 y 0x30
+L 0x649C BOMBA_MIRA_ALTURA  
+C 0x64A6 con el bicho grande fuera vale hasta la mitad de la pantalla
+L 0x64B1 BOMBA_MIRA_BANDA  
+C 0x64BE la bomba mira a un lado o al otro segun por que banda caiga
+C 0x64C8 la bandera se apaga: una bomba por avion
+L 0x64C8 BOMBA_BUSCA_FICHA  
+C 0x64D1 cuatro bombas
+C 0x64D3 hasta cuatro bombas a la vez
+L 0x64D3 BOMBA_FICHA_SIGUIENTE  
+C 0x64DE cuatro fichas
+L 0x64E2 BOMBA_PON  
+C 0x64E4 subestado 0: la bomba empieza a caer
+C 0x64EF patron 0x64 si cae por la izquierda
+C 0x64F5 y 0x68 si cae por la derecha, que es el mismo dibujo del reves
+L 0x64F7 BOMBA_COLOR  
+C 0x64F8 color 8, rojo
+C 0x64FB con una espera en marcha no se saca nada
+L 0x64FB PASO_DE_LA_FASE  Lleva la cuenta de los enemigos que faltan y, cuando no queda ninguno, saca el bicho grande
+C 0x6500 con la partida acabada tampoco
+C 0x650F mientras queden enemigos por derribar, a sacar otro
+L 0x650F FASE_CUENTA  
+C 0x6513 y si el bicho grande ya esta fuera, tampoco
+C 0x651A el bicho sale colgado de una nube: se coge la casilla de la primera
+C 0x6521 y se baja cuatro filas, 128 casillas de la tabla de nombres
+C 0x6526 si eso se sale del tercio, se vuelve al principio
+C 0x652D el bicho sale por la columna 29, o sea pegado al borde derecho
+L 0x652D FASE_SUELTA_BICHO  
+C 0x652E los tres bits altos son la fila
+C 0x6534 estado 0x80: el bicho grande, volando
+C 0x653B y el dibujo del bicho es el mismo que el de la nube de la que cuelga
+L 0x6540 FASE_BICHO_LISTO  
+C 0x6541 siete actores es el tope: mas no caben
+C 0x6546 el bit 0 de 0xE131 lo pone la interrupcion cada 32 fotogramas
+C 0x654C y cuando toca trio nuevo, el tope baja a cuatro
+C 0x6551 con menos de tres por derribar suena el aviso
+C 0x6564 la prioridad se sube a 11
+L 0x6564 FASE_SONIDO  
+C 0x656C cuenta puesta a 32 y bandera de trio en marcha
+L 0x656C FASE_SIGUE  
+C 0x6573 la bandera del trio a 2
+C 0x6579 la direccion del avion, sin el bit 0: ocho posibilidades
+C 0x657C el bit 0 fuera: los rumbos van de dos en dos
+C 0x657F de ahi sale la casilla por la que va a salir el trio
+C 0x6585 y el registro R elige una de las dos de cada grupo
+C 0x658A la segunda pareja de la tabla
+L 0x658C FASE_VELOCIDAD  
+L 0x6594 FASE_MIRA_EPOCA  
+C 0x659C en la epoca 5 no hay pasajero
+C 0x65AE uno de cada dieciseis enemigos trae el paracaidista detras
+C 0x65BA el pasajero, en su ficha de 0xE2CE
+C 0x65BF patron 0x6C: el paracaidas
+C 0x65C4 baja por el centro y desde arriba del todo
+L 0x65CE FASE_EPOCA_5  
+C 0x65CF el bit 1 dice que hay un trio a medio salir
+C 0x65D4 el trio son tres: uno, dos y tres
+C 0x65DC el tercero cierra el trio y deja cuatro puntos de espera, dos segundos y medio
+C 0x65DF y la bandera del trio se apaga
+L 0x65E2 FASE_ESPERA_2  
+C 0x65E9 el segundo sale dieciseis pixeles antes
+C 0x65EE y el tercero, dieciseis despues
+C 0x65F0 si la coordenada esta pegada a un borde, se corre la otra
+L 0x65F0 FASE_PON_CUENTA  
+L 0x65FC FASE_CUENTA_2  
+L 0x65FF FASE_PASO_2  
+C 0x6600 la espera se apunta en 0xE018
+C 0x6605 sin trio en marcha, el enemigo sale suelto
+L 0x6605 FASE_MIRA_HUECO  
+C 0x660B a partir de la ronda 6 se espera un punto menos entre enemigo y enemigo
+L 0x6613 FASE_HUECO_LIBRE  
+C 0x6616 la casilla de salida sale de la direccion en la que vuela el avion
+C 0x661C el `srl` quita el bit 0 y las tres rotaciones multiplican por cuatro
+C 0x6624 y a cara o cruz entre las dos de cada grupo
+C 0x662A cuatro bytes: la segunda pareja de la tabla
+L 0x662D FASE_COLOCA  
+C 0x662F dos vueltas, una por coordenada
+L 0x662F FASE_COLOCA_2  
+C 0x6632 si los dos bytes son iguales, la coordenada es fija: un borde
+C 0x6635 y si no, el contador de fotogramas hace de numero al azar
+L 0x6642 FASE_FORMACION  
+L 0x6644 FASE_FORMACION_2  
+C 0x6646 dos coordenadas
+C 0x6648 cada epoca tiene su lista de que bichos salen
+L 0x6648 FASE_ELIGE_FORMACION  
+C 0x664B la lista de la epoca 1
+C 0x6666 y de las ocho entradas de la lista se coge una al azar
+L 0x6666 FASE_FORMACION_PON  
+C 0x6668 los tres bits bajos del R: ocho entradas
+L 0x666D FASE_FORMACION_SIGUE  
+C 0x6673 hasta agotar la cuenta
+C 0x6675 el 0xFF cierra la lista: si se ha pasado, se vuelve una atras
+L 0x6675 FASE_FORMACION_FIN  
+L 0x667B FASE_SALIDA  
+C 0x667D ocho arranques, uno por clase de actor
+C 0x6694 CLASE 0: el que gira solo, al azar
+L 0x6694 ARRANQUE_1  
+C 0x669E el estado, con las banderas que le haya tocado llevar
+C 0x66A0 comportamiento 0, o sea el primero de los ocho
+C 0x66A3 y la primera cuenta, entre 8 y 23 fotogramas
+C 0x66A5 los cuatro bits bajos del R: dieciseis valores
+L 0x66AA ARRANQUE_2  
+C 0x66AB la direccion de entrada, que siempre mira hacia dentro de la pantalla
+C 0x66AE la posicion en el sprite: primero la Y y luego la X
+C 0x66B2 y el patron, que es la direccion por cuatro mas 0x20
+C 0x66B9 este dispara nada mas nacer, sin esperar a ninguna cuenta
+L 0x66B9 ARRANQUE_3  
+C 0x66C5 comportamiento 1, o sea el que apunta al centro cada tanto
+C 0x66C8 cuenta de 3, o sea que reapunta casi enseguida
+C 0x66D5 el patron es el rumbo por cuatro, mas 0x20
+C 0x66DC el disparo sale ya, apuntando a donde esta el avion
+C 0x66E6 CLASE 2: el que espera, apunta y dispara
+L 0x66E6 ARRANQUE_4  
+C 0x66F2 la entrada 2 de la tabla de 0x6049: la que apunta y dispara
+C 0x66F5 cuenta a cero: apunta en el primer fotograma
+C 0x66FA la misma maquina que el 2, con la cuenta a cero
+L 0x66FA ARRANQUE_5  
+C 0x6706 comportamiento 3, el que dispara mas
+C 0x670E CLASE 4: el helicoptero que solo va en horizontal
+L 0x670E ARRANQUE_6  
+C 0x6714 el bit 0 dice hacia donde va, y lo decide de que lado sale
+L 0x671D ARRANQUE_6_PASO  
+C 0x6723 la entrada 4 de la tabla de 0x6049: la que va en horizontal
+C 0x6726 este repasa cada dieciseis fotogramas
+L 0x6728 ARRANQUE_6_PON  
+C 0x672E y elige uno de los dos dibujos del helicoptero segun el lado
+C 0x6734 el 0x24 mira al otro lado
+L 0x6736 ARRANQUE_6_FIN  
+C 0x6738 CLASE 5: el helicoptero que va en onda
+L 0x6738 ARRANQUE_7  
+C 0x6747 el paso de la onda arranca en 0 o en la mitad, segun la altura
+L 0x6747 ARRANQUE_7_PASO  
+C 0x6750 el tramo de la onda arranca en 0 o en 32 segun de que lado se entre
+L 0x6750 ARRANQUE_7_PON  
+C 0x6756 la entrada 5 de la tabla de 0x6049: la que va en onda
+C 0x6759 esta repasa cada dieciseis fotogramas
+C 0x675D y el resto lo hace el arranque del 6
+C 0x6760 CLASE 6: el que sube y baja con la cuenta larga
+L 0x6760 ARRANQUE_8  
+L 0x676A ARRANQUE_8_PASO  
+L 0x6772 ARRANQUE_8_PON  
+C 0x677B este arranca con el byte 2 puesto a la mitad del recorrido
+L 0x677B ARRANQUE_COMUN  
+C 0x6781 comportamiento 7, el de la cuenta larga
+C 0x6786 la primera cuenta, entre 16 y 31 fotogramas
+C 0x6788 los cuatro bits bajos del R: dieciseis valores
+L 0x67A5 ARRANQUE_FIN  
+C 0x67A7 CLASE 7: el de la trayectoria tabulada
+L 0x67A7 ARRANQUE_TABLA  
+C 0x67B3 comportamiento 7, el ultimo de los ocho
+C 0x67B6 esta repasa cada dieciseis fotogramas
+C 0x67B9 y arranca en un punto cualquiera de la tabla
+C 0x67BB los cuatro bits bajos del R: dieciseis pasos
+C 0x67C7 el patron es el rumbo por cuatro, mas 0x20
+C 0x67CD uno mas que ha salido en esta vida
+L 0x67CD ARRANQUE_TABLA_2  
+C 0x67D5 uno de cada cuatro trae bandera
+C 0x67E0 en la epoca 1 la bandera es el bit 2: lleva bomba
+C 0x67E6 y de la epoca 3 en adelante es el bit 3: suelta un misil
+C 0x67EC en la epoca 2 no lleva ninguna
+L 0x67EC ARRANQUE_TABLA_3  
+C 0x67EE normalmente dispara uno de cada cuatro; con el bicho grande fuera, uno de cada dos
+L 0x67EE ARRANQUE_POSICION  
+C 0x67F5 sin el bicho, hace falta que el contador sea multiplo de cuatro
+C 0x67F9 y con el bicho, basta con que sea par
+L 0x67F9 ARRANQUE_POSICION_2  
+C 0x67FD el bit 1 puesto: este dispara
+C 0x67FF pegado al borde izquierdo se entra volando hacia la derecha
+L 0x67FF ARRANQUE_POSICION_3  
+C 0x6809 y por la mitad de abajo, en diagonal
+C 0x680B pegado al derecho, hacia la izquierda
+L 0x680B ARRANQUE_POSICION_4  
+C 0x6817 por arriba se baja
+L 0x6817 ARRANQUE_POSICION_5  
+C 0x681B el rumbo 4 es hacia abajo
+C 0x6823 y por abajo se sube
+L 0x6823 ARRANQUE_POSICION_6  
+C 0x682B busca una ficha libre entre las seis primeras
+L 0x682B ARRANQUE_POSICION_7  
+C 0x6832 seis fichas
+L 0x6834 ARRANQUE_POSICION_8  
+C 0x683B diez bytes por ficha
+C 0x683E hasta agotar las seis
+C 0x6840 si no hay ninguna, se tira la direccion de vuelta y no nace nadie
+C 0x6842 el color del sprite lo pone la epoca
+L 0x6842 ARRANQUE_VELOCIDAD  
+C 0x684C epoca 1, verde claro
+C 0x6852 epoca 2, rojo oscuro
+C 0x6858 epoca 3, amarillo claro
+C 0x685E epoca 4, cyan
+C 0x6864 y epoca 5, azul claro
+C 0x6866 y una mas en la cuenta de los que hay en pantalla
+L 0x6866 ARRANQUE_VELOCIDAD_2  
+C 0x6874 uno mas en pantalla
+L 0x6874 ARRANQUE_SALIDA  
+L 0x4720 INTERRUPCION_FASE
+L 0x4750 INTERRUPCION_SPRITES Sube los 0x60 bytes de 0xE380 a la tabla de atributos de sprite
+C 0x41CA la RAM del juego, de 0xE000 a 0xE7FE, a cero
+C 0x53A4 0xE145 lleva el estado del avion: 0x80 volando, 0xA0 y 0xC0 explotando
+C 0x5E6C el avion siempre esta en el mismo sitio: 0x54 y 0x5C
+C 0x436B dos cuentas de golpe: 0xE019 a 0xF8 y 0xE01A a once
+C 0x437D y 0xE01A va contando los once pasos de la presentacion
+C 0x5004 0xE102 es lo que falta para el siguiente paso de fondo
+C 0x5010 y 0xE103 va bajando hasta que se llega a la velocidad de crucero
+C 0x50CB y lo mismo por arriba y por abajo, entre las filas 0x77 y 0x7B
+C 0x566F cuatro estados: 0x80 volando, 0xA0 y 0xC0 los dos pasos de reventar
+C 0x59A1 el humo va en el sprite de 0xE3D4, con el patron 0x7C
+C 0x59A8 si el humo se sale de la pantalla, se manda a Y=0xD1
+C 0x5E19 el avion siempre en 0x54, 0x5C: es lo unico que no se mueve
+C 0x4D66 un 0xFF cierra el fondo
+C 0x5A52 solo descuentan los sprites de 0xE38C a 0xE3A7, o sea los siete aviones
+C 0x5926 y al llegar disparan con la cuenta puesta a 0xFE
+C 0x4A49 y se apaga el bit 5, que es el segundo boton
+C 0x5B29 y el centro que se toma aqui es 0x55, no el 0x60 de 0x5AA5
+C 0x5F8B el estado 0xC0 arranca la explosion del avion
+C 0x5F3A el avion siempre en 0x54, 0x5C
+C 0x4A37 lo leido del teclado se junta con lo del joystick en B
+C 0x4753 0x7B1D es la tabla de atributos de sprites, y son 0x60 bytes: 24 sprites
+C 0x5078 el signo se extiende poniendo H a 0xFF
+C 0x5B7A 0xE1F0 a 0xE1F2 son los tres bytes de trabajo de la division
+C 0x6100 el disparo sale con la cuenta puesta a 0xFF
+C 0x6153 el disparo sale con la cuenta puesta a 0xFF
+C 0x645E el disparo sale con la cuenta puesta a 0xFF
+C 0x6797 los tres dibujos del helicoptero: 0x28, 0x24 y 0x20
+C 0x5645 restar 0x20 es subir una fila
+C 0x4197 el 0xFF se queda como byte alto: el canal se da por callado
+# --- bloques y datos del cartucho, por el mapa byte a byte ---
+D 0x4113 0x4114 relleno_ret Un `ret` suelto detras del `jp (hl)` de 0x4112, al que no llega nadie
+D 0x4CC1 0x4CC7 pasos_del_rotulo Los seis retardos de la animacion del rotulo de la pantalla de titulo (0xE03B), elegidos por 0xE03D
+F 0x4CC1 6
+D 0x4D19 0x4D25 psg_al_arrancar Doce bytes en parejas (registro del PSG, valor) que escribe 0x4CCF del cartucho: mezcla, ruido, los tres volumenes a cero y otra vez la mezcla
+F 0x4D19 2
+D 0x4D25 0x4D41 nubes_iniciales Los 28 bytes que 0x462C copia a 0xE210: la direccion de las nubes y las nueve casillas de la tabla de nombres por las que empiezan
+F 0x4D25 4
+D 0x4D41 0x4D49 registros_del_vdp Los ocho registros que escribe 0x4233 del cartucho: R0=02 (SCREEN 2), R1=E2 (16K, pantalla e interrupcion encendidas, sprites de 16x16), R2=0E (nombres en 0x3800), R3=7F y R4=07 (color en 0x0000 y patrones en 0x2000), R5=76 (atributos de sprite en 0x3B00), R6=03 (patrones de sprite en 0x1800), R7=E1 (tinta 14 sobre fondo 1)
+F 0x4D41 8
+D 0x545D 0x546D mando_a_direccion El nibble del joystick pasado a direccion de vuelo (0..15, 0 arriba y 4 a la derecha). 0xFF quiere decir que esa combinacion no gira. La lee 0x53C0, y ademas 0x546D la usa como ruido para el mando de la demo
+F 0x545D 16
+D 0x54F1 0x5511 disparo_al_nacer Dieciseis parejas (desplazamiento sobre la casilla del avion, caracter) que 0x5490 usa para poner el disparo que sale, una por direccion
+F 0x54F1 2
+B 0x4114 EL REPRODUCTOR DE SONIDO. Un canal por llamada, con la ficha de 8 bytes en HL-1. El programa se guarda en el propio cartucho como una tira de notas de tres bytes: periodo bajo, periodo alto con el volumen en el nibble de arriba y el bit 3 para el ruido, y duracion. Con la duracion negativa la nota se va apagando sola.
+B 0x4FEC EL FONDO QUE SE MUEVE. Las nueve nubes son caracteres de la tabla de nombres, no sprites: cada fotograma se borran, se les suma el desplazamiento que toca a la direccion de vuelo y se vuelven a pintar. Al llegar al borde dan la vuelta.
+B 0x5220 MUEVE A TODO EL MUNDO. Recorre las fichas de los actores -el jefe, los enemigos y los disparos enemigos- y a cada uno le suma su velocidad en la direccion en la que vuela.
+B 0x539E EL AVION DEL JUGADOR. Time Pilot no gira de golpe: el mando dice a que direccion se quiere ir, y el avion va girando un paso cada vez hasta llegar. Cada direccion tiene sus 32 bytes de patron de sprite, que se suben a la VRAM en cuanto cambia.
+D 0x4D6B 0x4D75 fondo_del_titulo Cinco parejas (cuantos, caracter) que 0x42AD del cartucho escribe seguidas en la VRAM 0x0468: el fondo de la pantalla de titulo
+F 0x4D6B 2
+D 0x4D75 0x4D9D fondo_epoca_1 La lista de la epoca 1 para 0x4620 del cartucho: parejas (cuantos, caracter), y un 0xFF hace que 0x4D49 pinte un bloque entero. Doce vueltas. Los bytes de 0x4D79 los vuelve a leer 0x481C del cartucho como la pareja con la que se borra la pantalla al cambiar de epoca
+D 0x4D9D 0x4DBE fondo_epoca_2 Igual para la epoca 2, trece vueltas; 0x4DA1 es la pareja de borrado
+D 0x4DBE 0x4DE9 fondo_epoca_3 Igual para la epoca 3, once vueltas; 0x4DC2 es la pareja de borrado
+D 0x4DE9 0x4E0F fondo_epoca_4 Igual para la epoca 4, doce vueltas; 0x4DED es la pareja de borrado
+D 0x4E0F 0x4E27 fondo_epoca_5 Igual para la epoca 5; 0x4E13 es la pareja de borrado
+D 0x4E27 0x4E3C sprites_epoca_1 Siete grupos de tres bytes (cuantos, patron, color) que 0x4602 reparte por la tabla de sprites de 0xE380. Son 21 sprites: el jugador, los enemigos, los disparos y los rotulos
+F 0x4E27 3
+D 0x4E3C 0x4E51 sprites_epoca_2 Igual para la epoca 2
+F 0x4E3C 3
+D 0x4E51 0x4E66 sprites_epoca_3 Igual para la epoca 3
+F 0x4E51 3
+D 0x4E66 0x4E7B sprites_epoca_4 Igual para la epoca 4
+F 0x4E66 3
+D 0x4E7B 0x4E90 sprites_epoca_5 Igual para la epoca 5
+F 0x4E7B 3
+D 0x4E90 0x4EA0 teclas_a_joystick Los dieciseis valores con los que 0x4A4C del cartucho convierte el nibble de la fila 8 del teclado -los cursores- en los mismos bits que da el joystick
+F 0x4E90 16
+D 0x4EA0 0x4EB8 rectangulos_de_choque Seis rectangulos de cuatro bytes (Y minima, Y maxima, X minima, X maxima) que usa 0x4B6E: cada clase de choque tiene el suyo
+F 0x4EA0 4
+D 0x4EB8 0x4ECC anos_de_las_epocas Los cinco anos que se pintan en el marcador, cuatro caracteres cada uno: 1910, 1940, 1970, 1984 y 2001. Los escribe 0x44A3 del cartucho en la VRAM 0x395A
+F 0x4EB8 4
+D 0x4ECC 0x4EE7 rotulo_del_titulo Para 0x4A9C: los dos renglones del dibujo grande de TIME PILOT, hechos con los caracteres 0x8D a 0xBF
+D 0x4F44 0x4F50 rotulo_jugador_1 Para 0x4A9C: "PLAYER 1" en el centro de la pantalla. 0x442D del cartucho entra en 0x4F45, un byte mas alla, para escribirlo en otro sitio
+D 0x4F50 0x4F5C rotulo_jugador_2 Igual con "PLAYER 2"
+D 0x4F5C 0x4F8B rotulo_fin_de_partida Para 0x4A9C: cuatro renglones con "PLAYER 1" y "GAME OVER" y las lineas en blanco de alrededor
+D 0x4FA6 0x4FEC marcador Para 0x4A9C: el marcador entero -HI, 1P, 2P con sus seis ceros, el ano de la epoca, PLAYER y el copyright-. Los dos caracteres de 0x4FB3 ("1P") y los de 0x4FBE ("2P") se vuelven a leer sueltos para encender y apagar el rotulo del jugador que juega
+D 0x519C 0x51DC desplazamiento_de_las_nubes Cuatro grupos de ocho parejas (caracter, desplazamiento con signo sobre la tabla de nombres): con eso las nubes se mueven en la direccion en la que vuela el avion. Lo lee 0x5059
+F 0x519C 16
+D 0x51DC 0x521C desplazamiento_de_las_nubes_2 El segundo juego, el que se usa cuando el bit 2 del estado dice que el fondo va mas deprisa (0x505B del cartucho)
+F 0x51DC 16
+D 0x521C 0x5220 velocidad_del_fondo Los cuatro retardos del desplazamiento del fondo, elegidos por 0xE103 en 0x501A
+F 0x521C 4
+D 0x5776 0x5786 pasos_del_jefe Ocho parejas que 0x56A3 usa para el bicho grande de 0xE200: el caracter con el que se dibuja y si avanza una casilla
+F 0x5776 2
+D 0x57F7 0x5887 caida_de_la_bomba Setenta y dos parejas (cuanto baja, cuanto avanza) que 0x57CE recorre paso a paso: la caida de la bomba de la epoca 1. Los nueve primeros pasos no bajan nada y avanzan dos, o sea que la bomba sale despedida en horizontal; luego va empinandose; y los ocho ultimos bajan ocho y no avanzan nada: se despena en vertical. El bit 0 del estado decide si el avance en X va hacia un lado o hacia el otro
+F 0x57F7 16
+D 0x5C03 0x5C09 misiles_de_abajo Dos grupos de tres bytes (direccion, Y, X) para los dos misiles que 0x5B9E suelta de la epoca 3 en adelante. Salen los dos de la fila de abajo, 0xB0: uno por la izquierda (X=0x08) subiendo hacia la derecha, y otro por la derecha (X=0xA8) subiendo hacia la izquierda. El patron y el color no estan aqui: los calcula 0x5BE2 con la direccion
+F 0x5C03 3
+D 0x5FFF 0x6000 ret_suelto Un byte 0xC9 al que no llega nadie, entre el ultimo movimiento de 0x600D del cartucho y la rutina de 0x6000
+D 0x62CF 0x62EF giro_corto_del_comportamiento_8 Las dieciseis paradas de la trayectoria corta del comportamiento 8 (0x6297). Cada pareja es (cuantos fotogramas dura el tramo, hacia donde gira al acabarlo: 0x01 un octavo a la derecha, 0xFF un octavo a la izquierda). Los giros suman +8, o sea una vuelta entera, y las duraciones 216 fotogramas
+F 0x62CF 2
+D 0x62EF 0x630F giro_largo_del_comportamiento_8 La otra trayectoria del comportamiento 8 (0x62A0), con el mismo formato. Esta es mas abierta: tramos de hasta 64 fotogramas, 424 en total, y los giros suman -6, asi que no llega a cerrar la vuelta. El registro R decide a cara o cruz cual de las dos le toca a cada actor
+F 0x62EF 2
+D 0x630F 0x638F onda_del_comportamiento_6 Los sesenta y cuatro pasos de la onda del comportamiento 6 (0x61C2). Cada pareja es (cuanto se le suma a la Y, cuanto a la X). Los 32 primeros pasos bajan 51 pixeles y los 32 siguientes son su espejo exacto, asi que suben los mismos 51: la suma de las Y es cero y el bicho vuelve a la altura de salida. Las X suman 106 pixeles por vuelta, y el bit 0 del estado decide si se avanza a la derecha o a la izquierda
+F 0x630F 2
+D 0x6877 0x6889 salida_del_trio POR DONDE SALE EL TRIO (0x657F). No son velocidades: son posiciones, y los valores lo cantan -0x00, 0x30, 0x90 y 0xAF, o sea bordes y tercios de una pantalla que llega hasta 0xAF. Se indexa con la direccion del avion sin el bit 0, y las parejas se solapan de dos en dos: el registro R decide si se coge la del indice o la de dos mas alla. Los tres del trio salen de esa casilla, uno detras de otro, separados dieciseis pixeles (0x65F8)
+F 0x6877 4
+D 0x6889 0x68C9 entradas_por_donde_salen POR DONDE ENTRA EL ENEMIGO QUE NACE (0x6616). Ocho grupos de ocho bytes, uno por cada dos direcciones del avion: el enemigo entra por el borde hacia el que se esta volando. Cada grupo lleva dos entradas de cuatro bytes y el registro R elige una. En cada entrada, las dos primeras bytes son el margen de una coordenada y los dos siguientes el de la otra; cuando los dos son iguales la coordenada es fija -0x00 o 0xAF, o sea un borde- y cuando son distintos se coge el contador de fotogramas (0xE019) como numero al azar dentro del margen
+D 0x68C9 0x68D2 clases_de_la_epoca_1 QUE BICHOS SALEN EN LA EPOCA 1. Ocho entradas y un 0xFF de cierre; cada byte es una clase de actor, o sea una entrada del despachador de arranques de 0x6697 del cartucho. Al sacar un enemigo, 0x6666 coge una de las ocho al azar con el registro R, asi que las repeticiones son la probabilidad: aqui salen tres del 7, tres del 1 y dos del 0, o sea los comportamientos 8, 2 y 1
+F 0x68C9 9
+D 0x68D2 0x68DB clases_de_la_epoca_2 Los de la epoca 2: dos de cada una de las clases 7, 2, 3 y 1, o sea los comportamientos 8, 3, 4 y 2
+F 0x68D2 9
+D 0x68DB 0x68E4 clases_de_la_epoca_3 Los de la epoca 3, la de los helicopteros: tres de la clase 4, tres de la 5 y dos de la 6, o sea los comportamientos 5, 6 y 7, que son los tres unicos que no giran
+F 0x68DB 9
+D 0x68E4 0x68ED clases_de_la_epoca_4 Los de la epoca 4: cuatro de la clase 3 y dos de la 1 y de la 2, o sea el comportamiento 4 la mitad de las veces
+F 0x68E4 9
+D 0x68ED 0x68F6 clases_de_la_epoca_5 Los de la epoca 5, la mas variada: las clases 0, 1, 3, 5 y 7, o sea cinco comportamientos distintos de los ocho
+F 0x68ED 9
+D 0x68F6 0x690E tabla_6909 Veinticuatro bytes que leen 0x5D3A y 0x5EC7 del cartucho al mirar los choques
+D 0x690E 0x696E nubes_por_direccion Cuatro juegos de 24 caracteres: el dibujo de la nube segun por donde se vuela. Lo lee 0x50E9
+F 0x690E 24
+D 0x696E 0x69B2 nubes_patrones El segundo juego de la nube, en grupos de 16 (0x50F8 del cartucho)
+F 0x696E 16
+D 0x69B2 0x6A72 mapa_del_bicho_grande Los ocho fotogramas del bicho grande que sale al final de la epoca, 24 NUMEROS DE CARACTER cada uno (6 de ancho por 4 de alto), que 0x56F2 pinta en la tabla de nombres. Aqui no hay dibujos: son numeros de caracter, y van del 0x68 al 0xC6 mas el 0x0A, que es el cielo y hace de hueco. Los dibujos de esos caracteres son los bloques de 0x6BDF en adelante, uno por epoca
+F 0x69B2 24
+D 0x6A72 0x6ABD caracteres_del_disparo_y_las_vidas Un bloque para 0x4C28: 72 bytes a la VRAM 0x2008, o sea los caracteres 1 a 9 del primer tercio. Los ocho primeros son LOS OCHO DIBUJOS DEL DISPARO DEL JUGADOR -los mismos que nombra la tabla de 0x54F1- y el noveno es la navecita con la que 0x4690 pinta las vidas que quedan
+D 0x6ABD 0x6AC5 marca_de_enemigo_1 Los ocho bytes del caracter 0x0B (VRAM 0x2058), que es la marca con la que 0x4763 del cartucho pinta los enemigos que faltan. Esta es la de las epocas 1 y 2 (0x452C del cartucho): un biplano
+D 0x6AC5 0x6ACD marca_de_enemigo_2 La misma marca para la epoca 3: un helicoptero
+D 0x6ACD 0x6AD5 marca_de_enemigo_3 La de la epoca 4: un reactor
+D 0x6AD5 0x6ADD marca_de_enemigo_4 Y la de la epoca 5: un platillo
+D 0x6ADD 0x6AE5 caracter_de_debajo_del_avion Los ocho bytes del caracter 0x0C (VRAM 0x2060), el que 0x5403 escribe en la casilla que queda debajo del avion. El area de juego NO se borra con este: se borra con el 0x0A, que es el cielo (0x4B57)
+D 0x6AE5 0x6BDF nubes Diez bloques para 0x4BB1 -cinco de cuatro caracteres y cinco de dos- con el 0x11 de cierre detras de cada uno: LAS NUBES, con sus copias desplazadas. Van a la VRAM 0x2110, o sea a los caracteres 0x22 a 0x67, que son justo los que nombran las tablas de 0x690E y 0x696E. Las sube INIT (0x4260 del cartucho) y valen para las dos pantallas: la partida no las recarga
+D 0x6BDF 0x6C84 bicho_grande_epoca_1 Cinco bloques de cuatro caracteres, con su 0x11 de cierre: EL BICHO GRANDE de la epoca 1, que 0x4BB1 sube a la VRAM 0x2340 junto con sus tres copias desplazadas lateralmente. No son nubes. Cuadra al byte: cinco tiras de cuatro caracteres son 4*8 + 3*5*8 por tira, 760 bytes en total, y 0x2340 + 760 = 0x2638, que es exactamente donde CARGA_MARCADOR (0x45E9 del cartucho) mete las cifras
+D 0x6F18 0x7118 avion_del_jugador Los dieciseis dibujos del avion, uno por direccion de vuelo, de 32 bytes cada uno (un sprite de 16x16). 0x53E8 sube a la VRAM el que toque en cuanto el avion gira, asi que en la VRAM solo hay uno
+F 0x6F18 32
+D 0x7118 0x7381 sprites_comunes Tres bloques para 0x4C28: 192 bytes a la VRAM 0x1840, 256 a 0x1A00 y 160 a 0x1B00. Son los patrones de sprite que valen para todas las epocas
+D 0x7381 0x73A1 humo_1 El primer fotograma del humo del bicho grande, un sprite de 16x16 (0x59BA)
+F 0x7381 32
+D 0x73A1 0x73C1 humo_2 El segundo fotograma del humo (0x59D2 y 0x59E7 del cartucho). Con menos de seis impactos se alterna con el de 0x7381, y de seis en adelante con el de 0x73C1, que es mas gordo
+F 0x73A1 32
+D 0x73C1 0x73E1 humo_3 El humo del bicho ya muy tocado, de seis impactos en adelante (0x59E3)
+F 0x73C1 32
+D 0x73E1 0x74E1 caracteres_epoca_1 256 bytes a la VRAM 0x1900: los patrones de sprite propios de la epoca 1 (0x4548 del cartucho)
+D 0x74E1 0x75DF caracteres_epoca_2 Los de la epoca 2 (0x456B del cartucho). Los dos ultimos bytes los comparte con el bloque siguiente
+D 0x75DF 0x763F caracteres_epoca_3 96 bytes de la epoca 3 (0x4585 del cartucho)
+D 0x763F 0x773F caracteres_epoca_4 256 bytes de la epoca 4 (0x45A0 del cartucho)
+D 0x79A8 0x79F0 letras El final del bloque anterior y, a la vez, el principio de la fuente: 0x427A del cartucho sube 248 bytes desde aqui a la VRAM 0x26E0, o sea los caracteres 0xDC a 0xFA. Los mismos bytes valen para dos juegos de caracteres distintos, que es como el cartucho tiene las mismas letras en dos colores sin guardarlas dos veces
+D 0x79F0 0x7AA0 cifras Las diez cifras y los ultimos simbolos de la fuente. 0x45E9 del cartucho sube ademas estos 80 primeros bytes a la VRAM 0x2638, asi que las cifras estan en la VRAM dos veces, con dos numeros de caracter y dos colores
+D 0x7AA0 0x7AF8 musica_1 El programa del canal 1 de la musica de arranque (0x43FD del cartucho): notas de tres bytes -periodo bajo, periodo alto con el volumen en el nibble de arriba, y duracion- y 0xFF al final
+F 0x7AA0 3
+D 0x7AF8 0x7B50 musica_2 El canal 2 de la misma musica
+F 0x7AF8 3
+D 0x7B50 0x7BB1 musica_3 El canal 3 de la misma musica
+F 0x7B50 3
+D 0x7BB1 0x7D74 musica_de_epoca El programa que suena al cambiar de epoca (0x484A del cartucho)
+F 0x7BB1 3
+D 0x7D74 0x7DA5 sonido_7d57 El sonido que piden 0x48E7 del cartucho, 0x5C95 del cartucho y 0x5FBF del cartucho
+F 0x7D74 3
+D 0x7DA5 0x7DD3 sonido_del_bicho_grande El sonido continuo del bicho grande (0x5695)
+F 0x7DA5 3
+D 0x7DD3 0x7DE0 sonido_7db6 El sonido que pide 0x58E1
+F 0x7DD3 3
+D 0x7DE0 0x7E29 sonido_7dc3 El sonido que pide 0x5FA0
+F 0x7DE0 3
+D 0x7E29 0x7E5D sonido_7e0c El sonido que pide 0x5FB9 del cartucho
+F 0x7E29 3
+D 0x7E5D 0x7E6A sonido_7e40 El sonido que pide 0x4BF0 del cartucho. Su 0xFF de cierre, en 0x7E69, se usa ademas como programa vacio: 0x5C8F del cartucho apunta el canal 2 ahi para callarlo de golpe
+F 0x7E5D 3
+D 0x7E6A 0x7E86 sonido_7e4d El sonido que pide 0x5E40
+F 0x7E6A 3
+D 0x7E86 0x7E9C sonido_del_disparo El sonido que pide 0x54CB del cartucho cada vez que sale un disparo
+F 0x7E86 3
+D 0x7E9C 0x7EB5 sonido_de_vida_extra El sonido que pide 0x4903 del cartucho al dar una vida
+F 0x7E9C 3
+D 0x7EB5 0x7EDA sonido_7e98 El sonido que pide 0x6566
+F 0x7EB5 3
+F 0x7EDA 3
+D 0x7EFD 0x7F0A sonido_7ee0 El sonido que pide 0x6471
+F 0x7EFD 3
+D 0x7F0A 0x7F3B sonido_7eed El ultimo programa de sonido, el que pide 0x5D04 del cartucho: dieciseis notas de tres bytes y el 0xFF de cierre en 0x7F3A
+F 0x7F0A 3
+F 0x7F3B 16
+B 0x5120 EL BORRADO Y EL PINTADO DE LAS NUBES.
+B 0x566C EL BICHO GRANDE. Al final de la epoca sale un bicho enorme -seis caracteres de ancho por cuatro de alto- que no es un sprite: se pinta en la tabla de nombres, casilla a casilla, y por eso hay que borrarlo antes de moverlo.
+B 0x5786 LOS DISPAROS ENEMIGOS. Seis fichas en 0xE270, de siete bytes. Los pone 0x6450 cuando un avion con la bandera de disparar pasa por fuera del recuadro del centro, y salen con el paso que lleva al avion del jugador ya calculado (0x5B63). Se dibujan con el patron 0x60, que es el punto pequeno de 0x72E1.
+B 0x5887 EL PASAJERO. La ficha de 0xE2CE baja sola y parpadea entre dos caracteres cada 64 fotogramas.
+B 0x58AC LOS MISILES. Cuatro fichas en 0xE2A0, de nueve bytes. Los sueltan los aviones que llevan la bandera del bit 3 (0x63B8, epocas 3, 4 y 5) y, ademas, salen dos de las esquinas de abajo cada treinta y dos enemigos (0x5B9E). Se dibujan con el patron direccion por cuatro mas 0x40, o sea los ocho palitos de 0x71DE, y van derechos al centro de la pantalla, que es donde esta siempre el avion.
+B 0x59FA LAS OCHO DIRECCIONES DE LOS SPRITES. Los actores que van por sprite no usan las dieciseis direcciones del avion, sino ocho, y se mueven de dos o de cuatro pixeles por paso.
+B 0x5C09 LOS CHOQUES. Cada uno de los ocho disparos se pasa a coordenadas de pixel -la casilla de la tabla de nombres por ocho- y se cruza con los enemigos, con el pasajero y con el bicho grande. El bicho grande aguanta 24 impactos.
+B 0x5FE0 DONDE CAE EL DISPARO DENTRO DE SU CASILLA. El disparo del jugador no es un sprite: es un caracter, y de sus ocho dibujos (0x54F1) cada uno lleva el punto en un sitio distinto de la casilla de 8x8. Antes de cruzarlo con nadie, 0x5C2F le suma la correccion que le toca: cero, tres o seis pixeles arriba y a la derecha. Sin esto los choques saldrian desviados hasta seis pixeles.
+B 0x6000 EL PASO DE LOS SIETE ACTORES. Recorre las siete fichas de 0xE2D0 y le da a cada una el paso de su comportamiento, que sale de la tabla de 0x605C del cartucho.
+B 0x6074 LOS OCHO COMPORTAMIENTOS. Cada actor lleva en su ficha cual de estos ocho le toca; todos acaban llamando al mismo movedor, lo que cambia es como eligen la direccion y cada cuanto la cambian.
+B 0x638F LO QUE EL ACTOR HACE ADEMAS DE VOLAR. Todos los comportamientos llaman aqui justo al cambiar de rumbo. El estado del actor lleva dos banderas: con el bit 1 le dispara al avion del jugador, y con el bit 3 suelta un misil que sale volando hacia el centro. Las dos se apagan en cuanto se usan, asi que cada bandera vale para una sola vez.
+# --- A MANO: heredado del cartucho rutina a rutina (tools/hereda_por_rutina.py: mismo nombre, mismo largo, misma instruccion) ---
+C 0x4229 la fuente: 248 bytes, o sea 31 caracteres, en 0xDC-0xFA
+C 0x45BD un 0xFF en la lista quiere decir "aqui va un bloque entero"
+C 0x45BE un 0xFF en la lista no es un caracter: es una orden de bloque
+C 0x45C9 y otro 0xFF detras cierra la fila
+C 0x4720 0xE01F cuenta de 0 a 5: el ciclo de reparto de la interrupcion
+C 0x49CC en la demo no se ensena el GAME OVER
+C 0x4AA2 los caracteres van tal cual, salvo el 0xFE y el 0xFF
+C 0x501A la velocidad del fondo sale de 0xE103
+C 0x5567 restar 0x20 casillas es subir una fila
+C 0x55A3 restar 0x1F es subir una fila y correrse una columna
+C 0x5AA5 la direccion que va de aqui al centro de la pantalla, 0x60,0x60
+C 0x5C7F el canal 2 se calla apuntandolo a un 0xFF suelto
+C 0x64B1 la banda izquierda va de 0x10 a 0x30 y la derecha de 0x90 a 0xB0
+C 0x658C la casilla de salida se guarda en 0xE133 y 0xE134
+# --- A MANO: tramos de datos llevados a su bloque del cartucho por los bytes casados de alrededor (tools/hereda_tramos.py) ---
+D 0x40CC 0x40D8 reparto_de_la_interrupcion  Las seis entradas del despachador de 0x472B: que le toca hacer a la interrupcion en cada uno de los seis fotogramas del ciclo (0xE01F). Las fases 1, 3 y 5 repiten la misma rutina, asi que lo que se hace tres veces de cada seis es mover a los enemigos (con 11 bytes distintos del cartucho)
+D 0x4EE7 0x4F24 pantalla_fija  Para 0x4A9C: lo que sale en la pantalla de titulo y no cambia -el dibujo grande, el copyright de KONAMI y el 1983-, en cuatro renglones (con 37 bytes distintos del cartucho)
+D 0x52BE 0x52DE movimiento_por_direccion  Las dieciseis rutinas de 0x52D9 del cartucho en adelante, una por direccion de vuelo: cada una suma o resta las dos componentes de la velocidad a la posicion, en BCD. Destino del despachador de 0x52A4 (con 17 bytes distintos del cartucho)
+D 0x5546 0x5547 ret_del_despachador  Un `ret` suelto delante de la tabla de 0x5550 del cartucho, al que no llega nadie
+D 0x59EA 0x59FA tabla_59fa  Ocho rutinas, destino del despachador de 0x5998 (con sus punteros recolocados)
+D 0x5A6C 0x5A7C tabla_5a7c  Ocho rutinas, destino del despachador de 0x5A32 (con 8 bytes distintos del cartucho)
+D 0x5FD0 0x5FE0 correccion_del_disparo  Ocho rutinas, una por dibujo del disparo del jugador. Destino del despachador de 0x5C2F (con 12 bytes distintos del cartucho)
+D 0x6049 0x6059 tabla_605c  Ocho rutinas, destino del despachador de 0x6070 del cartucho (con sus punteros recolocados)
+D 0x6684 0x6694 tabla_6697  Ocho rutinas, destino del despachador de 0x667D (con 9 bytes distintos del cartucho)
+D 0x6C84 0x6D29 bicho_grande_epoca_2  Igual para la epoca 2
+D 0x773F 0x775F caracteres_epoca_5  La primera mitad de la epoca 5: 0x45BB del cartucho la sube ocho veces seguidas, de 32 en 32 bytes
+D 0x7EDA 0x7EFD sonido_7ebd  El sonido que pide 0x63EE
+D 0x7F3B 0x8000 relleno_del_final_7F3B  parte (0x7F1E-0x7FE3 del cartucho) de relleno_del_final: Los 226 bytes que sobran del cartucho, todos 0xFF. Aqui es donde otros cartuchos de Konami llevan la marca oculta -el numero de catalogo y el titulo en katakana, que descubrio Manuel Pazos-; Time Pilot no la lleva (con 13 bytes distintos del cartucho)
+# --- A MANO: tramos que el disco lleva igual que el cartucho pero corridos (tools/lleva_bloques.py) y los caracteres del titulo ---
+D 0x6D29 0x6DCE bicho_grande_epoca_3  Igual para la epoca 3; en el cartucho, 0x6D3C: los mismos bytes, -19
+D 0x6DCE 0x6E73 bicho_grande_epoca_4  Igual para la epoca 4; en el cartucho, 0x6DE1: los mismos bytes, -19
+D 0x6E73 0x6F18 bicho_grande_epoca_5  Igual para la epoca 5. INIT (0x4295) coge ademas los dos primeros bloques -0x6E86 y 0x6EA7- y los sube alternando de ocho en ocho bytes a la VRAM 0x1BA0, o sea a los patrones de sprite 0x74 y 0x78; en el cartucho, 0x6E86: los mismos bytes, -19 (las direcciones del texto son las del cartucho)
+D 0x775F 0x777F caracteres_epoca_5b  La segunda mitad de la epoca 5, que 0x45D5 del cartucho sube a la VRAM 0x1A00; en el cartucho, 0x7772: los mismos bytes, -19
+D 0x777F 0x79A8 caracteres_del_texto  los caracteres con los que esta escrito el titulo (en el cartucho, 0x7792-0x798B: tres bloques para 0x4BF8 del cartucho) REDIBUJADOS: el disco cambia las letras de en medio (0x784C-0x7960 de aqui frente a 0x7862-0x7943 del cartucho; 0x7781 = 0 donde el cartucho lleva 0x98); el principio y el final, los mismos bytes
+# --- A MANO: la entrada y los rotulos del menu del disco (leidos; las letras, por las del rotulo PLAYER del cartucho: 0xDE-0xE3 PLAYER, 0xE6 1, 0xE7 2) ---
+C 0x4001 jp INIT: el cargador salta a 0x4000; la cabecera "AB" del cartucho (INIT en 0x4002) aqui no hace falta
+D 0x4004 0x4010 ceros  a cero, como el resto de la cabecera del cartucho
+D 0x4F24 0x4F2B menu_disco_fin  el final del rotulo de delante: "SELECT" (0xE4 0xE2 0xDF 0xE2 0xD5 0xD4) y sus 0xFF 0xFF: el disco escribe "PLAY SELECT" donde el cartucho tenia cuatro renglones (1 o 2 jugadores, con mando o con teclado)
+D 0x4F2B 0x4F37 menu_disco_1  "1 PLAYER" en 0x7A0C: lo escribe 0x435E con un jugador
+D 0x4F37 0x4F44 menu_disco_2  "2 PLAYERS" en 0x7A4C: con dos jugadores (0x4363)
+D 0x4F8B 0x4FA6 rotulo_software  para ESCRIBE_ROTULO (0x42F6): una raya de doce 0xD9 en 0x794A y "SOFTWARE" (0xE4 0xDC 0xD2 0xD4 0xD8 0xE0 0xE3 0xE2) en 0x796C
+D 0x5547 0x5567 tabla_disparo_por_direccion  dieciseis punteros, una rutina por direccion de vuelo del disparo (0x5534: ld hl,0x5547 / LEE_PALABRA_DE_TABLA)
+D 0x4A10 0x4A26 cursor_del_menu  los dos estados de la mano del menu del disco, para ESCRIBE_ROTULO: la mano (0xDA 0xDB) en 0x7A09, delante de "1 PLAYER", y blanco en 0x7A49; y al reves, delante de "2 PLAYERS". 0x4A26 elige uno por el bit 0 de 0xE062 (los jugadores). El cartucho no lo tiene: su menu no lleva cursor
+# --- A MANO: rutinas flojas con los comentarios de la misma rutina del cartucho (tools/comenta_flojas.py) ---
+C 0x472A seis entradas, una por fotograma del ciclo
+C 0x4734 0xE145 con algo en los tres bits altos: la fase esta en una transicion y no se miran choques (direcciones del cartucho)
+L 0x472A INTERRUPCION_DESPACHA  Reparte el trabajo entre los seis fotogramas del ciclo (en el cartucho, 0x40A2)
+# --- A MANO: las rutinas flojas de Time Pilot (leidas) ---
+C 0x4141 0xFF: fin del programa del canal
+C 0x4149 el periodo bajo...
+C 0x414A ...a su registro (WRTPSG)
+C 0x4151 el alto, 3 bits
+C 0x4155 al registro de al lado
+C 0x4158 bit 3: el canal lleva ruido
+C 0x415E el mezclador con el ruido
+C 0x4164 y el periodo del ruido
+L 0x4A4F lee_mandos  el mando del puerto 1 (registro 15 = 0x8F, lee el 14) con el teclado (0x4A34): en 0xE060 lo pulsado y en 0xE061 lo recien pulsado
+C 0x4A4F el puerto del mando 1...
+C 0x4A53 ...en el registro 15 del PSG
+C 0x4A58 RDPSG 14: el mando
+C 0x4A5B a 1 lo pulsado
+C 0x4A5D el teclado, en la misma forma
+C 0x4A62 juntos
+C 0x4A65 0xE060: lo de ahora
+C 0x4A6A lo que cambio...
+C 0x4A6B ...y esta pulsado ahora
+C 0x4A6D en 0xE061
+C 0x4CC7 un tercio entero (0x800 bytes)...
+C 0x4CCC ...a 0xE400 de la RAM
+C 0x4CCF LDIRMV: de la VRAM a la RAM
+C 0x4CD4 y de la RAM...
+C 0x4CDA ...al tercio de DE
+C 0x4CE1 y al siguiente
+C 0x4CE6 LDIRVM
+C 0x4040 0xE050: en pausa
+C 0x4044 si: solo la pausa
+C 0x4047 lee mando y teclado
+C 0x4056 el jugador activo
+C 0x4059 el puerto del mando 1...
+C 0x405D ...o el 2
+C 0x4061 en el registro 15
+C 0x4066 RDPSG 14
+C 0x46F5 el caracter 0x0B (la marca de enemigo)...
+C 0x46F8 ...a la VRAM
+C 0x46FC una casilla menos en la fila
+C 0x4702 la fila siguiente
+C 0x470A 0xE056
+C 0x470F distinto de cero: solo los sprites
+C 0x4711 la cuenta de 0xE019...
+C 0x4715 ...contra la de antes (0xE018)
+C 0x4718 guardada
+C 0x4719 la demo (0xE014)
+C 0x471D en partida, el parpadeo del jugador
+C 0x4802 el sonido del bicho grande de la epoca 2...
+C 0x4809 ...de la 3...
+C 0x480F ...de la 4...
+C 0x4815 ...o de la 5
+C 0x4818 B y C del bloque
+C 0x481B a la VRAM
+C 0x4824 el tercero, a los otros dos tercios
+C 0x4340 0xE062: los jugadores elegidos
+C 0x4343 la tecla del menu (0xE061)
+C 0x4347 ninguna: a la demo
+C 0x4349 bits 4 y 5: espacio o disparo
+C 0x434D si no, el otro numero de jugadores...
+C 0x434E ...y la mano en su sitio
+C 0x4015 la direccion de la VRAM, de DE
+C 0x4016 SETWRT
+C 0x401B el puerto de escritura del VDP...
+C 0x401E ...en C'
+C 0x41A5 el volumen
+C 0x41A7 + 8: el registro de volumen del canal
+C 0x41AB WRTPSG
+C 0x41E8 los registros del VDP, uno por vuelta
+C 0x41EB WRTVDP
+C 0x41EF el siguiente
+C 0x4D0E el registro...
+C 0x4D10 ...y su valor
+C 0x4D12 WRTPSG
+C 0x4D15 los B registros
+L 0x4024 vuelca_b  B bytes de HL al puerto del VDP (el de C')
+C 0x4024 el byte
+C 0x4027 al VDP
+C 0x402A los B
+C 0x41B0 el volumen
+C 0x41B1 menos de 3...
+C 0x41B3 ...baja el volumen
+C 0x41B6 si no, vuelve atras tres bytes
+C 0x4353 la mano en su sitio
+C 0x4356 los jugadores...
+C 0x435B ...a 0xE000
+C 0x435E "1 PLAYER"...
+C 0x4363 ...o "2 PLAYERS"
+C 0x42FC una tecla?
+C 0x4303 la cuenta (0xE018)
+C 0x4309 registro 7 = 0xE1: el borde
+C 0x430D WRTVDP
+C 0x4310 la pantalla del titulo
+C 0x4313 la mano del menu
+C 0x4988 borra el area...
+C 0x498D "PLAYER 1"...
+C 0x4995 ...o "PLAYER 2"
+C 0x4998 escrito
+C 0x499B la VRAM de abajo
+C 0x49A6 a cero
+# --- DISCO: cada cambio de verdad (tools/comenta_cambios.py) ---
+C 0x4000 DISCO: 4 bytes distintos del cartucho, con bytes de mas o de menos
+C 0x4010 DISCO: 100 bytes distintos del cartucho, con bytes de mas o de menos (tras datos caracteres_epoca_5b)
+C 0x4083 DISCO: 36 bytes distintos del cartucho, con bytes de mas o de menos (tras INTERRUPCION_FASE) | 0xE145 con algo en los tres bits altos: la fase esta en una transicion y no se miran choques
+C 0x40C3 DISCO: 78 bytes distintos del cartucho, con bytes de mas o de menos (tras INTERRUPCION_SALIDA)
+C 0x411B DISCO: 21 bytes distintos del cartucho, con bytes de mas o de menos (tras PASO_DE_CANAL)
+C 0x4138 DISCO: 49 bytes distintos del cartucho, con bytes de mas o de menos (tras CANAL_BAJA_VOLUMEN) | y el volumen nuevo, al PSG
+C 0x4173 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x419C DISCO: 46 bytes distintos del cartucho, con bytes de mas o de menos (tras CANAL_FIN)
+C 0x41D6 DISCO: 150 bytes distintos del cartucho, con bytes de mas o de menos (tras INIT)
+C 0x4294 DISCO: 49 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_MARCO)
+C 0x42D5 DISCO: 6 bytes distintos del cartucho, con bytes de mas o de menos (tras TITULO_RESTA)
+C 0x42E7 DISCO: 55 bytes distintos del cartucho, con bytes de mas o de menos (tras TITULO_RESTA)
+C 0x4339 DISCO: 49 bytes distintos del cartucho, con bytes de mas o de menos (tras FIN_DE_PARTIDA) | al salir de la demo se apaga todo y se lee la tecla
+C 0x4380 DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `jr z,$+34` -> `jr z,MUSICA_DE_ARRANQUE`; `jr nz,$+18` -> `jr nz,L_4396`
+C 0x4390 DISCO: 29 bytes distintos del cartucho, con bytes de mas o de menos (tras ESPERA_FOTOGRAMA)
+C 0x43C5 DISCO: 20 bytes distintos del cartucho, con bytes de mas o de menos (tras MUSICA_DE_ARRANQUE) | la pantalla se borra antes de escribir el rotulo
+C 0x4413 DISCO: 8 bytes distintos del cartucho, con bytes de mas o de menos (tras EMPIEZA_EPOCA)
+C 0x4432 DISCO: 44 bytes distintos del cartucho, con bytes de mas o de menos (tras EPOCA_UN_JUGADOR)
+C 0x4484 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x44B5 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x44EE DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4563 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x456D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x45E3 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4620 DISCO: 3 bytes distintos del cartucho, con bytes de mas o de menos (tras MONTA_SPRITES_UNO)
+C 0x465D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4675 DISCO: 16 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_VIDAS)
+C 0x4692 DISCO: 3 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_VIDAS_BUCLE)
+C 0x46AD DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `call 04032h` -> `call L_4038`; `call 04012h` -> `call L_4010`; `call 04032h` -> `call L_4038`; `call 04012h` -> `call L_4010`; `jr c,$+75` -> `jr c,L_470A`
+C 0x46D9 DISCO: 71 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_ENEMIGOS_BORRA)
+C 0x472B DISCO: 36 bytes distintos del cartucho, con bytes de mas o de menos (tras INTERRUPCION_DESPACHA)
+C 0x4758 DISCO: 8 bytes distintos del cartucho, con bytes de mas o de menos (tras INTERRUPCION_SPRITES)
+C 0x4781 DISCO: 17 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_RECORD)
+C 0x479A DISCO: 3 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_PUNTOS_DEL_JUGADOR)
+C 0x47A8 DISCO: 20 bytes distintos del cartucho, con bytes de mas o de menos (tras MIRA_SI_HA_MUERTO)
+C 0x47C5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x47D6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x47F1 DISCO: 43 bytes distintos del cartucho, con bytes de mas o de menos (tras VIDA_ESPERA_FOTOGRAMA)
+C 0x4827 DISCO: 2 bytes distintos del cartucho, con bytes de mas o de menos (tras CAMBIA_DE_EPOCA) | y suena la musica de la epoca nueva
+C 0x4834 DISCO: 8 bytes distintos del cartucho, con bytes de mas o de menos (tras PASO_DEL_ROTULO)
+C 0x4848 DISCO: 7 bytes distintos del cartucho, con bytes de mas o de menos (tras PASO_DEL_ROTULO)
+C 0x4862 DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `jr $-39` -> `jr L_4834`
+C 0x4879 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x488C DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4897 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x48B9 DISCO: 23 bytes distintos del cartucho, con bytes de mas o de menos (tras GUARDA_CUANTOS_ENEMIGOS)
+C 0x48D8 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x48E2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x48F5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4901 DISCO: 12 bytes distintos del cartucho, con bytes de mas o de menos (tras VIDA_EXTRA_COMPARA)
+C 0x491F DISCO: 46 bytes distintos del cartucho, con bytes de mas o de menos (tras MIRA_TECLA_DE_ARRANQUE)
+C 0x495A DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4972 DISCO: 39 bytes distintos del cartucho, con bytes de mas o de menos (tras CAMBIA_DE_JUGADOR)
+C 0x49A2 DISCO: 24 bytes distintos del cartucho, con bytes de mas o de menos (tras OTRO_JUGADOR_BORRA)
+C 0x49C5 DISCO: 39 bytes distintos del cartucho, con bytes de mas o de menos (tras TITULO_DEMO)
+C 0x49F6 DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `jr c,$-116` -> `jr c,L_4988`
+C 0x4A0D DISCO: 41 bytes distintos del cartucho, con bytes de mas o de menos (tras BORRA_MARCADORES_BUCLE)
+C 0x4A42 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4A4E DISCO: 44 bytes distintos del cartucho, con bytes de mas o de menos (tras INTERRUPCION_MANDO_LISTO)
+C 0x4A86 DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `call 04012h` -> `call L_4010`; `call 04b15h` -> `call L_4B45`; `ld hl,04eabh` -> `ld hl,04ee7h`; `ld b,005h` -> `ld b,003h`; `call 04a72h` -> `call ESCRIBE_ROTULO`
+C 0x4A9F DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4AAC DISCO: 24 bytes distintos del cartucho, con bytes de mas o de menos (tras ESCRIBE_ROTULO_BUCLE) | el caracter se repite sin volver a poner direccion
+C 0x4AD3 DISCO: 15 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_CIFRA)
+C 0x4AED DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | el hueco de vidas del jugador que entra
+C 0x4B00 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4B17 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4B21 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4B2D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4B48 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4B60 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4B72 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4BB5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4C1F DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4C2E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4C75 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4CA0 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4CB1 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4CBD DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4CC7 DISCO: 34 bytes distintos del cartucho, con bytes de mas o de menos (tras COPIA_VRAM_A_VRAM) | copiar VRAM a VRAM, byte a byte, leyendo y escribiendo
+C 0x4CFB DISCO: 28 bytes distintos del cartucho, con bytes de mas o de menos (tras APAGA_LOS_SPRITES)
+C 0x4D54 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4D62 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x4D6D DISCO: datos distintos del cartucho (datos fondo_del_titulo) (desde 0x4D6D, 6 bytes)
+C 0x4EE7 DISCO: datos distintos del cartucho (datos pantalla_fija) (desde 0x4EE8, 1 bytes)
+C 0x4EF7 DISCO: datos distintos del cartucho (datos pantalla_fija) (desde 0x4F06, 60 bytes)
+C 0x4F8B DISCO: datos distintos del cartucho (datos marcador) (desde 0x4F8B, 27 bytes)
+C 0x500D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x501D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x505C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5067 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5092 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x50F4 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x512C DISCO: 7 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_NUBE_PONE)
+C 0x5141 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5155 DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `jr nz,$-44` -> `jr nz,PINTA_NUBE_FILA`; `call 04012h` -> `call L_4010`; `djnz $-76` -> `djnz PINTA_NUBE`; `jp z,053feh` -> `jp z,JUGADOR_PON_SPRITE`; `jp z,05015h` -> `jp z,FONDO_LEE_VELOCIDAD`; `jp 05015h` -> `jp FONDO_LEE_VELOCIDAD`
+C 0x522B DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5240 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | diez bytes por ficha
+C 0x525E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5272 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x527E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | tres bytes por bomba, nueve por misil
+C 0x5296 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | siete bytes por disparo
+C 0x52A7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x52DE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x53AE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x53C3 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x53FB DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5406 DISCO: 6 bytes distintos del cartucho, con bytes de mas o de menos (tras JUGADOR_PON_SPRITE)
+C 0x543E DISCO: 13 bytes distintos del cartucho, con bytes de mas o de menos (tras JUGADOR_CAE_2)
+C 0x5475 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | el desplazamiento sale de la direccion en la que ya se vuela
+C 0x5493 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | dos bytes por direccion: el desplazamiento y el caracter
+C 0x54B5 DISCO: 19 bytes distintos del cartucho, con bytes de mas o de menos (tras DISPARA_PON)
+C 0x551A DISCO: 75 bytes distintos del cartucho, con bytes de mas o de menos (tras MUEVE_DISPARO)
+C 0x556E DISCO: 19 bytes distintos del cartucho, con bytes de mas o de menos (tras DISPARO_MIRA_FILA)
+C 0x558D DISCO: cambia en DISPARO_APAGA; en el cartucho, `ld d,a / jr DISPARO_GUARDA / ld hl,0ffe0h`
+C 0x5597 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x55A1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x55BF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x55D4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x55E1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x55FA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5606 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5612 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5639 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el dibujo 4 es el que va a la izquierda
+C 0x564B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5666 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x567C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x56A6 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | dos bytes por dibujo
+C 0x56DF DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x56FD DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5715 DISCO: cambia en PINTA_BLOQUE_CASILLA; en el cartucho, `call PON_DIRECCION_VDP / ld a,(hl) / out (098h),a`
+C 0x576E DISCO: 8 bytes distintos del cartucho, con bytes de mas o de menos (tras PINTA_BLOQUE_FIN)
+C 0x5793 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x57D1 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | dos bytes por paso
+C 0x57E9 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | tres bytes por ficha de bomba, que es la ficha mas pequena de todas
+C 0x58D1 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5947 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | nueve bytes por ficha de misil
+C 0x596C DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5998 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | ocho rutinas, una por dibujo del bicho: cada una corre el humo a su sitio
+C 0x59D5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x59E6 DISCO: al gancho en vez de `call COPIA_A_VRAM`
+C 0x5A1C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5A35 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5A5E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5A6C DISCO: datos distintos del cartucho (datos tabla_5a7c) (desde 0x5A6C, 2 bytes)
+C 0x5A7C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | B es la velocidad en pixeles, la misma para las dos coordenadas
+C 0x5A8E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5B45 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5B9E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | en las epocas 1 y 2 no hay misiles de estos
+C 0x5BA7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5BC5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | nueve bytes por ficha de misil
+C 0x5BED DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5C12 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5C32 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5C48 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5C5E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5C7C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5C93 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5CCD DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5CDC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5CE7 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5CF3 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5D13 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5D2B DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5D3D DISCO: 18 bytes distintos del cartucho, con bytes de mas o de menos (tras BICHO_GRANDE_EXPLOTA) | cuatro filas de bloque
+C 0x5D61 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5D72 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5D8E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5DA2 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5DB5 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5DEB DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5DF9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5E75 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5E8A DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5EA2 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5EAF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5EF0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | diez bytes por ficha de avion
+C 0x5F17 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5F6C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5F96 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5FA3 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5FD0 DISCO: datos distintos del cartucho (datos correccion_del_disparo) (desde 0x5FD8, 8 bytes)
+C 0x5FED DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x600E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6028 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6059 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | el byte 1 de la ficha dice cual de los ocho comportamientos le toca
+C 0x60BF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x60D5 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6113 DISCO: al gancho en vez de `ld (hl),b`
+C 0x6159 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x61C5 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | dos bytes por paso
+C 0x62A3 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x62C8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x63AF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | nueve bytes por ficha de misil
+C 0x63D1 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x63F8 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6404 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6447 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | siete bytes por ficha de disparo
+C 0x647F DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | SOLO EN LA EPOCA 1: el avion que lleva bomba la suelta al pasar por arriba
+C 0x6496 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | diez bytes por ficha
+C 0x6508 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6523 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6582 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6598 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x65AA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6608 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6621 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6648 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | cada epoca tiene su lista de que bichos salen
+C 0x667D DISCO: cambia en FASE_SALIDA; en el cartucho, `ld hl,06697h / call LEE_PALABRA_DE_TABLA / jp (hl)` | ocho arranques, uno por clase de actor
+C 0x66BC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x66DF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x66FA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | la misma maquina que el 2, con la cuenta a cero
+C 0x670E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | CLASE 4: el helicoptero que solo va en horizontal
+C 0x673B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6760 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | CLASE 6: el que sube y baja con la cuenta larga
+C 0x67AA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x67D0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x67DC DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x683B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | diez bytes por ficha
+C 0x6848 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x686D DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6BB5 DISCO: datos distintos del cartucho (SUMA_A_HL) (desde 0x6BBA, 3 bytes)
+C 0x6D29 DISCO: datos distintos del cartucho (datos bicho_grande_epoca_2) (desde 0x6D29, 3 bytes)
+C 0x6E73 DISCO: datos distintos del cartucho (datos bicho_grande_epoca_3) (desde 0x6E76, 5 bytes)
+C 0x6EB3 DISCO: datos distintos del cartucho (datos bicho_grande_epoca_5) (desde 0x6EBD, 5 bytes)
+C 0x777F DISCO: datos distintos del cartucho (datos caracteres_del_texto) (desde 0x7781, 1 bytes)
+C 0x783F DISCO: datos distintos del cartucho (datos caracteres_del_texto) (desde 0x784C, 276 bytes)
+C 0x797F DISCO: datos distintos del cartucho (datos caracteres_del_texto) (desde 0x7989, 31 bytes)
+C 0x7F3A DISCO: datos distintos del cartucho (datos sonido_7eed) (desde 0x7F3A, 198 bytes)

@@ -1,0 +1,41 @@
+# a mano
+!tabla 0x400D   # la despachadora del disco (en el cartucho, 0x4067): tras cada call, su tabla de saltos
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x420E   # en el cartucho, 0x40ED
+0x4ADB   # en el cartucho, 0x5CD8
+0x4CB5   # en el cartucho, 0x5492
+0x4CFC   # en el cartucho, 0x54D0
+0x4D62   # en el cartucho, 0x5536
+0x4D96   # en el cartucho, 0x5558
+0x4FA7   # en el cartucho, 0x5767
+0x4FBD   # en el cartucho, 0x577D
+0x5286   # en el cartucho, 0x5A46
+0x873E   # en el cartucho, 0xA0E9
+0x878F   # en el cartucho, 0xA13A
+# a mano: el codigo nuevo del disco que solo se alcanza desde otros modulos (la interrupcion de 0xD300, el codigo de fase de 0x9800) o desde la tabla de cargas
+0x4097   # error de disco: DISKVE -> 0xD1FA -> aqui (0x4090)
+0x40A3   # carga de fase (colecciones.py extra)
+0x40BD   # carga de fase: la interrupcion a 0xD300
+0x40D1   # carga de fase
+0x40FB   # carga de fase
+0x410F   # carga de fase
+0x4123   # carga de fase
+0x4164   # carga de fase
+0x419A   # carga de fase
+0x41B1   # carga de fase
+0x4A71   # llamada desde el codigo de fase (nem_394, nem_398)
+0x4A7E   # llamada desde el codigo de fase
+0x4A8B   # llamada desde el codigo de fase
+0x4B0E   # la interrupcion la llama cada cuadro (nem_int, 0xD34C)
+0x4DF2   # llamada desde el codigo de fase (nem_3ac)
+0x4FA7   # la interrupcion la llama cada cuadro (nem_int, 0xD349)
+# a mano: tramos de codigo que el trazado no alcanza y en el cartucho son codigo (work/siembra_por_forma.py)
+0x49C5   # la misma forma que 0x494B del cartucho
+0x4D32   # la misma forma que 0x5506 del cartucho: ld hl,0x4D32 / push (0x4B12) lo deja como vuelta
+0x4D7E   # la misma forma que 0x5540 del cartucho
+# las rutinas de las claves que siguen al trozo muerto (en el cartucho, clave_down, clave_laser, clave_missile, clave_double y clave_option: p03:A0FA-A110, que alcanza su tabla de claves)
+0x874F
+0x8756
+0x875B
+0x8760
+0x8765

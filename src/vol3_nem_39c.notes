@@ -1,0 +1,84 @@
+# --- HEREDADO (hereda_notas.py) de NEMESIS, DISCO: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x9800 corre_los_cuatro_de_e880  Las cuatro fichas de ocho bytes de 0xC880, una por una
+C 0x9804 Cuatro fichas
+C 0x980F Ocho bytes por ficha
+C 0x9817 Solo en los pasos con columna nueva
+L 0x9817 paso_de_uno_de_e880  Se corre con el scroll y, al salirse, se apaga; si no, le toca su paso
+C 0x9820 Ocho puntos a la izquierda
+C 0x9827 Fuera de pantalla, la ficha se apaga
+C 0x982C El byte 1: por que paso va
+C 0x9838 El byte 4: los cuadros que faltan
+C 0x983C El bit 0 del tipo: unos se corren y otros no
+C 0x984A Cinco cuadros hasta el siguiente
+C 0x984E El byte 5: tres pasos y cambia
+C 0x985B El byte 4: los cuadros hasta el paso siguiente
+L 0x985B paso_1_de_e880  Cada cinco cuadros da un paso de ocho puntos, arriba o abajo segun el bit 0 del tipo, y al agotar el byte 7 se para 0x18 cuadros
+C 0x985F Cinco cuadros por paso
+C 0x9863 El byte 7: los pasos que le quedan
+C 0x986B 0x18 cuadros parado, y el byte 5 a 0x30
+C 0x9874 El bit 0 del tipo
+L 0x9874 un_paso_de_ocho  El bit 0 del tipo dice si sube o si baja
+C 0x987A Ocho puntos hacia arriba...
+C 0x9883 ...u ocho hacia abajo
+C 0x988C El byte 6 a cero: la torreta se mete
+L 0x988C paso_2_de_e880  El byte 6 a cero y 0x20 cuadros de espera
+C 0x9890 0x20 cuadros dentro
+C 0x989C El byte 6 a uno: la torreta asoma
+L 0x989C paso_3_de_e880  El byte 6 a uno, y al agotarse la espera suelta el abanico y vuelve al paso 2
+C 0x98A4 Y suelta el abanico
+C 0x98AA La dificultad partida por dos, restada de 0x18: lo que tarda en volver a disparar
+C 0x98B7 Su fila y su columna, mas 0x10: del centro del bicho
+L 0x98B7 suelta_el_abanico  Mide el angulo hasta la nave y suelta tres disparos: el de ese angulo, el de al lado y el de antes
+C 0x98C3 De ahi sale el angulo hasta la nave, en 0xCC18
+C 0x98C6 El de en medio...
+C 0x98CB ...el de al lado...
+C 0x98D0 ...y el de antes
+C 0x98D2 El nibble alto del angulo: dieciseis direcciones
+L 0x98D2 mete_un_disparo  Busca ranura libre en las diez de 0xC500 y la rellena con la posicion y con la velocidad que le toca a esa direccion
+C 0x98D9 Mas el desvio del abanico
+C 0x98DF Las diez ranuras de 0xC500, de 0x20 en 0x20
+C 0x98E8 La primera con el primer byte a cero
+C 0x98EF Ocupada
+C 0x98F5 La fila del bicho mas 0x10
+C 0x98FD Y su columna
+C 0x9903 La tabla de 0x9925: cuatro bytes por direccion
+C 0x9913 Las dos velocidades, de un tiron
+C 0x9916 El patron y el color
+C 0x9919 El dibujo 0x88 en color 9
+C 0x991E Catorce bytes mas alla, la marca de vivo
+B 0x98B7 EL ABANICO DE TRES DISPAROS
+B 0x98B7 Este bicho no dispara uno: dispara tres, abiertos en abanico alrededor
+B 0x98B7 de la nave. Se mide el angulo hasta ella -0xCC18-, se queda con su
+B 0x98B7 nibble alto, que son dieciseis direcciones en redondo, y se sueltan tres
+B 0x98B7 disparos con ese numero, con el de al lado y con el de antes. Las dos
+B 0x98B7 velocidades de cada direccion estan hechas de antemano en la tabla de
+B 0x98B7 0x9925: cuatro bytes por direccion, dos palabras.
+F 0x9925 w2
+# --- HEREDADO (hereda_notas.py) de NEMESIS: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+
+# --- bloques de datos del cartucho, por sus bytes (hereda_datos.py) ---
+D 0x9FFD 0xA001 caracteres_de_5ED6  Cuatro bytes (0xF0, 0xF4, 0xF8, 0xFC) que 0x5ED6 del cartucho indexa con (A AND 3).
+D 0xA1F0 0xA1F4 tabla_A9D0  Cuatro bytes (0xA0, 0xA4, 0xA8, 0xAC) que lee 0xA9CA del cartucho.
+D 0x9A82 0x9A8D tabla_B3C7  Once bytes que lee 0xB3A5 del cartucho con `ld de,0x9A82`.
+D 0x9DE6 0x9DF6 tabla_B729  Dieciseis bytes que leen 0xB45C del cartucho, 0xB47E del cartucho y 0xB489 del cartucho.
+D 0x9DF6 0x9E06 tabla_B739  Dieciseis bytes que lee 0xB462 del cartucho.
+D 0x9E7C 0x9F02 tabla_B7BF  Ciento treinta y cuatro bytes que lee 0xB4BF del cartucho.
+D 0x9F73 0x9F99 tabla_B8B4  Treinta y ocho bytes que lee 0xB8A1 del cartucho, en parejas.
+D 0x9FC8 0x9FD4 tabla_B909  Doce bytes que lee 0xB8F6 del cartucho, en palabras.
+D 0xA2A8 0xA2B0 tabla_BBE9  Ocho bytes que lee 0xBBDC del cartucho, en parejas.
+D 0xA302 0xA312 tabla_BC43  Dieciseis bytes que lee 0xBC32 del cartucho, en palabras.
+D 0xA342 0xA348 tabla_BC83  Seis bytes que leen 0xBC6C del cartucho (0xA342) y 0xBC71 del cartucho (0xBC86 del cartucho).
+D 0xA430 0xA43C tabla_BD71  Doce bytes que lee 0xBD33 del cartucho, en palabras con signo.
+# --- A MANO: lo que queda, contra la ROM de Nemesis entera (tools/trozo_de_rom.py) ---
+D 0x9925 0x9A82 rom_0726A  de la ROM de Nemesis, 0x0726A-0x073C7 (banco 3, en el cartucho p03:B26A): 325 de 349 bytes iguales; alli, tabla_B26A, tabla_B366
+D 0x9A8D 0x9DE6 rom_073D0  de la ROM de Nemesis, 0x073D0-0x07729 (banco 3, en el cartucho p03:B3D0): 550 de 857 bytes iguales; alli, tabla_B3C7, tabla_B537
+D 0x9E06 0x9E7C rom_07749  de la ROM de Nemesis, 0x07749-0x077BF (banco 3, en el cartucho p03:B749): 102 de 118 bytes iguales; alli, tabla_B749
+D 0x9F02 0x9F73 sin_rom_9F02  113 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
+D 0x9F99 0x9FC8 rom_078DA  de la ROM de Nemesis, 0x078DA-0x07909 (banco 3, en el cartucho p03:B8DA): 35 de 47 bytes iguales
+D 0x9FD4 0x9FFD sin_rom_9FD4  41 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
+D 0xA001 0xA1F0 rom_07942  de la ROM de Nemesis, 0x07942-0x07B31 (banco 3, en el cartucho p03:B942): 420 de 495 bytes iguales; alli, tabla_B93E
+D 0xA1F4 0xA2A8 rom_07B35  de la ROM de Nemesis, 0x07B35-0x07BE9 (banco 3, en el cartucho p03:BB35): 160 de 180 bytes iguales; alli, tabla_BB31
+D 0xA2B0 0xA302 rom_07BF1  de la ROM de Nemesis, 0x07BF1-0x07C43 (banco 3, en el cartucho p03:BBF1): 65 de 82 bytes iguales
+D 0xA312 0xA342 rom_07C53  de la ROM de Nemesis, 0x07C53-0x07C83 (banco 3, en el cartucho p03:BC53): 44 de 48 bytes iguales
+D 0xA348 0xA430 rom_07C89  de la ROM de Nemesis, 0x07C89-0x07D71 (banco 3, en el cartucho p03:BC89): 205 de 232 bytes iguales
+D 0xA43C 0xA800 rom_07D7D  de la ROM de Nemesis, 0x07D7D-0x08141 (banco 3, en el cartucho p03:BD7D): 108 de 964 bytes iguales; alli, tabla_BE19, tabla_BE62, relleno, marca_de_konami, graficos_cadena_6000

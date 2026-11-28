@@ -1,0 +1,92 @@
+# --- HEREDADO (hereda_notas.py) de NEMESIS, DISCO: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x9800 corre_y_dibuja_el_jefe_3  Un paso de este jefe y su dibujo
+L 0x9806 paso_del_jefe_3  En el paso 0 calcula lo que dura y cada cuantos cuadros suelta pieza, y luego las va soltando
+C 0x980F 0x258 cuadros
+C 0x9815 0x48 menos dos veces la dificultad: los cuadros entre pieza y pieza
+C 0x9818 0x48 menos dos veces la dificultad
+C 0x9826 0xC153: los cuadros que le quedan al jefe
+L 0x9826 suelta_una_pieza_3  Cada tantos cuadros busca hueco entre las ocho ranuras y copia ahi los diez bytes de 0x984B
+C 0x9832 0xC156: los cuadros hasta la pieza siguiente
+C 0x983B Ocho ranuras
+C 0x9841 Los diez bytes de arranque
+C 0x9855 Ocho ranuras de pieza
+L 0x9855 mira_si_se_acabo_el_jefe_3  Cuando no queda ninguna pieza ni ninguna explosion, el jefe se da por muerto
+L 0x9862 corre_las_ocho_piezas_3  Las ocho ranuras de 0xC780, cada una por su paso
+C 0x9866 Ocho ranuras
+C 0x986C Dieciseis bytes: la siguiente
+C 0x986F Dieciseis bytes: la siguiente
+C 0x9871 Dieciseis bytes
+L 0x9898 paso_0_dos_a_la_izquierda  Dos a la izquierda hasta la X 0xE6
+C 0x98A3 Dos a la izquierda y dos abajo
+L 0x98A3 paso_1_en_diagonal  Dos a la izquierda y dos abajo hasta la Y 0x30
+C 0x98A6 Dos a la izquierda y dos abajo
+C 0x98A9 La Y 0x30
+L 0x98AF paso_2_dos_a_la_izquierda  Hasta la X 0x98
+C 0x98BA Dos a la izquierda y dos arriba
+L 0x98BA paso_3_en_diagonal_arriba  Dos a la izquierda y dos arriba hasta la Y 0x18
+C 0x98BD Dos a la izquierda y dos arriba
+C 0x98C0 La Y 0x18
+L 0x98C6 paso_4_dos_a_la_izquierda  Hasta la X 0x66
+C 0x98D1 Dos a la izquierda y dos abajo
+L 0x98D1 paso_5_en_diagonal  Hasta la Y 0x30
+C 0x98D4 Dos a la izquierda y dos abajo
+C 0x98D7 La Y 0x30
+L 0x98DD paso_6_dos_a_la_izquierda  Hasta la X 0x18
+L 0x98E8 paso_7_en_diagonal_arriba  Hasta la X 0x08
+L 0x98F1 paso_siguiente_del_recorrido  El byte 1 sube
+C 0x98F5 Dos abajo
+L 0x98F5 paso_8_dos_abajo  Hasta la Y 0x78
+C 0x98F8 Dos abajo
+C 0x98FB La Y 0x78
+L 0x9901 paso_9_dos_a_la_derecha  Hasta la X 0xE0
+C 0x990C 0xC204: la fila de la nave
+L 0x990C paso_10_hacia_la_nave  Se acerca a la fila de la nave; a menos de 0x11 o fuera del tramo 0x30-0x88, pasa al siguiente
+C 0x9915 A menos de 0x11 ya esta encima
+C 0x991A Dos a la izquierda...
+C 0x991F ...o dos a la derecha
+C 0x9922 Dos a un lado o al otro
+C 0x9930 Dos a la izquierda
+L 0x9930 paso_11_se_va  Dos a la izquierda hasta pasar la X 0xF0, y la ranura se libera
+C 0x993E Los bytes 3 y 5: la X y la Y
+L 0x993E suma_a_los_campos_3_y_5  Suma D al byte (IX+3) y E al (IX+5), y devuelve en D lo que quedo en el primero.
+C 0x9940 Tres bytes mas alla: la X
+C 0x9941 Se le suma D
+B 0x400D EL DESPACHADOR DE KONAMI
+D 0x984B 0x9855 ficha_de_la_pieza_3  Los diez bytes de arranque de una pieza de este jefe, que 0x9841 copia tal cual a la ranura libre.
+F 0x984B 10
+B 0x9898 EL RECORRIDO DE LA PIEZA, ESCRITO PASO A PASO
+B 0x9898 Esta pieza no persigue a nadie: hace un recorrido fijo, escrito como doce
+B 0x9898 pasos. Cada uno le suma una velocidad constante -dos bytes con signo- y
+B 0x9898 espera a que llegue a una coordenada exacta; cuando llega, pasa al paso
+B 0x9898 siguiente. El unico que mira a la nave es el 0x0A, que elige hacia que
+B 0x9898 lado va antes de seguir.
+D 0x9880 0x9898 tabla_de_saltos_9880  Tabla de saltos de la despachadora 0x400D tras el call de 0x987D: 12 punteros a rutinas (0x9898, 0x98A3, 0x98AF, 0x98BA, 0x98C6, 0x98D1, 0x98DD, 0x98E8, 0x98F5, 0x9901, 0x990C, 0x9930)
+# --- HEREDADO (hereda_notas.py) de NEMESIS: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x994E recorre_los_ocho  Las ocho fichas de dieciseis bytes desde 0xC780
+C 0x9951 Ocho fichas
+C 0x9959 Dieciseis bytes: la siguiente
+C 0x995C 0x10: la fila de abajo
+L 0x9961 dibuja_la_pieza_parpadeando  Cuatro por tres caracteres, alternando cada cuatro cuadros entre los dos dibujos
+C 0x9967 Un bit del contador: los dos dibujos se alternan
+C 0x9975 Cuatro de ancho por tres de alto
+D 0x997B 0x9987 caracteres_8E5F  Doce bytes que lee 0x996C.
+F 0x997B 4
+F 0x9987 4
+
+# --- bloques de datos del cartucho, por sus bytes (hereda_datos.py) ---
+D 0x997B 0x9987 caracteres_8E5F  Doce bytes que lee 0x8E50 del cartucho.
+D 0x9987 0x9993 caracteres_8E6B  Doce bytes que lee 0x8E55 del cartucho.
+# --- A MANO: lo que queda, contra la ROM de Nemesis entera (tools/trozo_de_rom.py) ---
+D 0x9993 0xA000 ceros  a cero (1645 bytes)
+# --- A MANO (leido) ---
+C 0x9806 el paso del jefe
+C 0x9809 paso 1: soltar piezas
+C 0x980C mas de 1: mira si se acabo
+C 0x9823 y sigue el juego (0x7220)
+C 0x9829 un cuadro menos
+C 0x982C acabado: sigue el juego (0x7220)
+C 0x983D una ranura libre (0x4A71 del juego)
+C 0x9840 ninguna: nada
+C 0x9857 piezas vivas (0x4A7E)
+C 0x985B explosiones (0x4A8B)
+C 0x985F muerto: 0x72B4

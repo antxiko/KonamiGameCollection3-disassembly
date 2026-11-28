@@ -1,0 +1,67 @@
+# a mano
+!tabla 0x4010   # la despachadora del juego del cartucho de sonido (en el cartucho, 0x4067)
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x4480   # en el cartucho, 0x44E7
+0x45C4   # en el cartucho, 0x4664
+0x4723   # en el cartucho, 0x47C3
+0x5188   # en el cartucho, 0x505A
+0x55AD   # en el cartucho, 0x5491
+0x55F5   # en el cartucho, 0x54D9
+0x5622   # en el cartucho, 0x5506
+0x5652   # en el cartucho, 0x5536
+0x5892   # en el cartucho, 0x5767
+0x58A8   # en el cartucho, 0x577D
+0x599F   # en el cartucho, 0x5874
+0x5B93   # en el cartucho, 0x5A68
+0x5C5C   # en el cartucho, 0x5B3B
+0x5CB7   # en el cartucho, 0x5BD3
+0x5CDB   # en el cartucho, 0x5C19
+0x5D80   # en el cartucho, 0x5CE0
+0x5E21   # en el cartucho, 0x5D92
+0x69B6   # en el cartucho, 0x6936
+0x72C8   # en el cartucho, 0x7FB7
+0x75A4   # en el cartucho, 0x8293
+0x77E7   # en el cartucho, 0x733B
+0x78CC   # en el cartucho, 0x7420
+0x7D48   # en el cartucho, 0x7898
+0x80E4   # en el cartucho, 0x7C34
+0x8320   # en el cartucho, 0x7E70
+0x8424   # en el cartucho, 0x839F
+0x84EE   # en el cartucho, 0x8469
+0x8545   # en el cartucho, 0x84C0
+0x8745   # en el cartucho, 0x86C0
+0x8878   # en el cartucho, 0x87F3
+0x8903   # en el cartucho, 0x887E
+0x8912   # en el cartucho, 0x888D
+0x893D   # en el cartucho, 0x88B8
+0x89BA   # en el cartucho, 0x8935
+0x8AA6   # en el cartucho, 0x8A21
+0xA0ED   # en el cartucho, 0xA068
+0xA150   # en el cartucho, 0xA0CB
+0xA16E   # en el cartucho, 0xA0E9
+0xA1BF   # en el cartucho, 0xA13A
+0xAC28   # en el cartucho, 0xABA3
+0xB1CA   # en el cartucho, 0xB145
+# a mano: las entradas de la tabla de saltos del principio del banco 0 (cambios de banco y cargas de fase), que se llaman desde otros bancos
+0x4057   # pon_banco_4 (el banco 4 en 0xA000)
+0x405C   # pon_banco_4, otra entrada
+0x4061   # pon_banco_6
+0x4066   # pon_banco_5
+0x4073   # los bancos 2 y 3 otra vez
+0x4087   # jp 0x4912
+0x408A   # carga de fase: el banco 5 desde 0x2F0 (tools/mapa.py, extra_scc)
+0x40A0   # carga de fase: los bancos 4 y 5 desde 0x290 y 0x2A0
+0x40C1   # carga de fase: los bancos 4 y 5 desde 0x2B0 y 0x2C0, tras una interrupcion (0xD708)
+# las rutinas de las claves que siguen al trozo muerto (en el cartucho, p03:A0FA-A110)
+0xA17F
+0xA186
+0xA18B
+0xA190
+0xA195
+# a mano: tramos de codigo que el trazado no alcanza y en el cartucho son codigo (work/siembra_por_forma.py)
+0x54B9   # la misma forma que 0x537D del cartucho
+0x54EC   # la misma forma que 0x53AD del cartucho
+0x55B6   # la misma forma que 0x5357 del cartucho
+0x5674   # la misma forma que 0x5558 del cartucho
+0x5D4A   # la misma forma que 0x5C88 del cartucho
+0x7312   # la misma forma que 0x8001 del cartucho

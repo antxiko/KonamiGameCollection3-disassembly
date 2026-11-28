@@ -1,0 +1,2 @@
+# a mano: la tabla de las musicas SCC y sus cabeceras (las lee la peticion de 0x495C: ld hl,0x5186 + 2A)
+0x5188 0x549A

@@ -1,0 +1,34 @@
+# --- HEREDADO (hereda_notas.py) de NEMESIS, DISCO: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+# --- HEREDADO (hereda_notas.py) de NEMESIS: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x9800 arranca_la_cortinilla_del_logo  0x0E pasos en 0xC00A y el cursor en la fila 21, columna 10: por ahi empieza a subir el logotipo
+C 0x9802 Catorce filas
+C 0x9805 Fila 21, columna 10
+L 0x980E presentacion  Descomprime el logotipo de 0x9854 en los tres tercios de la VRAM 0x6200 y deja sus 0xD8 colores en blanco
+C 0x981D 0xF0: blanco sobre transparente
+L 0x9822 sube_el_logotipo  Una fila mas arriba por llamada: pinta las tres tiras de caracteres del logotipo y borra la de debajo
+C 0x982C Tres caracteres arriba, doce en medio y doce abajo
+C 0x984B El codigo de caracter sube con la columna
+C 0x984F 0x20: la fila de abajo, para la llamada siguiente
+F 0x9854 16
+
+# --- bloques de datos del cartucho, por sus bytes (hereda_datos.py) ---
+D 0x9854 0x98EB flujo_6200  Flujo comprimido que 0x5A54 del cartucho -la presentacion- pasa a 0x49FA con HL=0x6200.
+D 0x9CA4 0x9CB6 tabla_BE19  Dieciocho bytes que leen 0xBDD8 del cartucho (0x9CA4), 0xBDE3 del cartucho (0xBE1F del cartucho) y 0xBDEE del cartucho (0xBE25 del cartucho), en grupos de seis.
+D 0x9CED 0x9CF1 tabla_BE62  Cuatro bytes (0xF0, 0xF2, 0xF4, 0xF2) que lee 0xBE4B del cartucho con `ld de,0x9CED`.
+# --- A MANO: lo que queda, contra la ROM de Nemesis entera (tools/trozo_de_rom.py) ---
+D 0x98EB 0x9CA4 rom_14734  de la ROM de Nemesis, 0x14734-0x14AED (banco 10, en el cartucho p10:A734): 629 de 953 bytes iguales; alli, graficos_sprites_1800, graficos_patrones_2780, graficos_colores_0780, graficos_sprites_1800_b, rutina_para_la_RAM, valores_iniciales
+D 0x9CB6 0x9CED rom_07E2B  de la ROM de Nemesis, 0x07E2B-0x07E62 (banco 3, en el cartucho p03:BE2B): 45 de 55 bytes iguales
+D 0x9CF1 0xA000 ceros  a cero (783 bytes)
+C 0x980B al codigo de fase de 0x9800 por el salto de 0xD321 (jp 0x980E): la presentacion
+C 0x980E el logotipo comprimido de 0x9854...
+C 0x9811 ...en la VRAM 0x6200 (patrones)
+C 0x9814 descomprime en los tres tercios
+C 0x9817 y sus colores, en 0x0200
+C 0x9822 el cursor de la cortinilla (0xC00E)...
+C 0x9825 ...una fila mas arriba (-0x20)
+C 0x9830 tres caracteres
+C 0x9833 doce y doce
+C 0x983D y la fila de debajo...
+C 0x983E ...a cero
+C 0x9841 un paso menos
+C 0x9847 WRTVRM (nem_int)

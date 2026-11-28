@@ -1,0 +1,97 @@
+# --- HEREDADO (hereda_notas.py) de NEMESIS, DISCO: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x9800 despacha_el_paso_del_jefe_4  Seis pasos, contados en 0xC190
+L 0x9812 monta_las_dos_piezas  Los 0x1D bytes de 0x981F a 0xC780: las fichas de arranque de dos piezas seguidas
+C 0x9849 0x1E0 cuadros
+C 0x984F Los cinco bytes de arranque
+L 0x9861 espera_a_que_la_nave_suba  Sigue hasta que se acaba la cuenta, o hasta que la nave pasa de la Y 0xC8, y entonces suelta el limite
+C 0x9864 0xC153: los cuadros que quedan
+C 0x986F O que la nave pase de la columna 0xC8
+C 0x9876 O que el submodo se ponga
+C 0x987B 0xC9A0 pasa al paso 2
+C 0x9885 El desplazamiento llega hasta 0x19F
+C 0x9888 El desplazamiento hasta 0x19F
+C 0x988B Al paso siguiente
+L 0x988D arranca_la_cuenta_larga  0xCC1B a cero y otros 0x1E0 cuadros
+C 0x9891 Y el desplazamiento se para en 0x1C2
+L 0x9897 paso_siguiente_del_jefe  0xC190 + 1
+L 0x989C suelta_lo_del_guion  En los pasos con columna nueva mira el guion de 0x9907 y, al agotarse todo, apaga el aviso
+C 0x989F Solo en los pasos con columna
+C 0x98A6 Y solo en los pasos con columna nueva
+C 0x98AB 0xC126: si no queda ningun objeto vivo, se acaba ya
+C 0x98AE Sin objetos vivos, se acaba ya
+C 0x98BB 0xC1A0 a cero y 0xC114 a uno
+L 0x98BB acaba_este_jefe  0xC1A0 a cero y 0xC114 a uno
+C 0x98C7 El banco 3 monta el final
+L 0x98C7 espera_al_banco_3  Cuando 0xC1A3 se pone, borra los 0x180 bytes de objetos y da el jefe por muerto
+C 0x98CF Los 0x180 bytes de objetos, a cero
+C 0x98DC 0xC150 a uno: el jefe se acabo
+L 0x98E2 mira_el_guion_del_jefe  Recorre la tabla de tres en tres buscando la distancia exacta; cuando cuadra, suelta un objeto del tipo 0x11
+C 0x98E5 La distancia recorrida
+C 0x98ED Tres bytes por renglon
+C 0x98F5 La X y el dibujo
+C 0x98FB Sale por la Y 0xF8
+C 0x98FF Tipo 0x11
+L 0x9A6B corre_las_dos_piezas  Un paso para cada una de las dos ranuras
+L 0x9A76 paso_de_esta_pieza  Se mueve, dispara, y cada 0x10 cuadros cambia de dibujo con la tabla de 0x9AA2
+C 0x9A84 0x10 cuadros por dibujo
+C 0x9A8F La tabla de 0x9AA2: donde cae cada dibujo
+C 0x9A92 La tabla de 0x9AA2
+L 0x9ABE gira_la_pieza  Cada seis cuadros da un paso hacia el dibujo que quiere alcanzar, uno arriba o uno abajo
+C 0x9AC2 Seis cuadros por paso
+C 0x9AC6 El byte 10 es el dibujo de ahora y el 11 el que persigue
+C 0x9ACD Un paso hacia el
+C 0x9AD8 Solo en los pasos con columna
+L 0x9AD8 sube_la_pieza  En los pasos con columna nueva sube ocho puntos; al llegar a cero se da por reventada
+C 0x9AE0 Ocho puntos mas arriba
+C 0x9AE6 Al llegar a cero, el byte 12 a dos
+L 0x9AEB hacia_donde_mira  Mide el angulo hasta la nave y de ahi saca el dibujo al que tiene que girar, mas un temblor del registro R
+C 0x9AEE 0x38 por debajo de la pieza
+C 0x9AF4 El banco 1 mide el angulo
+C 0x9AFA El bit 0 del byte 1: una de las dos tablas
+C 0x9B02 Fuera del cuarto de vuelta que alcanza, se queda como esta
+C 0x9B0A La tabla de 0x9B4B
+C 0x9B15 El registro R: menos uno, cero o uno de temblor
+C 0x9B17 Cuatro bits del angulo
+C 0x9B24 El otro cuadrante
+L 0x9B24 hacia_donde_mira_la_otra  Lo mismo con la tabla de 0x9B3B y el otro cuadrante
+C 0x9B26 Medio giro
+C 0x9B2E La tabla de 0x9B3B
+B 0x400D EL DESPACHADOR DE KONAMI
+B 0x5FAA SACAR UN OBJETO NUEVO A LA PANTALLA
+B 0x5FAA Esta es la rutina mas llamada del banco: la usan todos los motores de
+B 0x5FAA enemigo para soltar un disparo, una explosion o un enemigo nuevo. Se le
+B 0x5FAA entra con A = el tipo, DE = donde va y C = un ajuste, y ella busca una
+B 0x5FAA ranura libre en la tabla de objetos, la rellena con la ficha que le toca
+B 0x5FAA Tres tipos se salen de lo normal: el 0x1E necesita TRES ranuras seguidas
+B 0x5FAA contando hacia atras- y los demas a la de 0xC300, doce ranuras.
+F 0x981F 16
+D 0x985C 0x9861 tabla_884D  Cinco bytes que lee 0x984F.
+F 0x985C 5
+F 0x9907 3
+F 0x9AA2 2
+D 0x9B3B 0x9B4B tabla_8B2C  Dieciseis bytes que lee 0x9B2E.
+F 0x9B3B 16
+F 0x9B4B 16
+B 0x8D22 AL MORIR EL JEFE, LA PANTALLA SE APAGA COMIENDOSE LA VRAM
+B 0x8D22 El cartucho no borra la pantalla para acabar la fase: se la come. Baja de
+B 0x8D22 y los vuelve a subir. Primero pasa una vez por la tabla de COLORES -que
+B 0x8D22 0xFC, 0xF8... hasta 0x00, y ademas girando la mascara
+B 0x8D22 tres bits por byte, de modo que el negro entra desmigado y no por filas.
+B 0x8D22 Lo llama el banco 2 desde dos jefes distintos, y cuando acaba pone 0xC1A3.
+D 0x9806 0x9812 tabla_de_saltos_9806  Tabla de saltos de la despachadora 0x400D tras el call de 0x9803: 6 punteros a rutinas (0x9812, 0x983C, 0x9861, 0x988D, 0x989C, 0x98C7)
+# --- HEREDADO (hereda_notas.py) de NEMESIS: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+
+# --- bloques de datos del cartucho, por sus bytes (hereda_datos.py) ---
+D 0x9F52 0x9F92 direcciones_de_la_metralla  Dieciseis direcciones, dos palabras cada una: el paso en X y el paso en Y, en coma fija de 8.8 -el 0x0200 son dos puntos por cuadro-. Las indexa 0x4D06 del cartucho con cuatro bits del registro R por cuatro. Son las dieciseis direcciones de la rosa, con sus signos.
+D 0xA0FA 0xA1C6 dibujos_del_medidor  Los seis dibujos que apunta la tabla de arriba, en el formato de 0x4998 del cartucho: dos bytes de direccion de VRAM, y detras los caracteres (0xFE = viene otra direccion, 0xFF = fin). Se cuentan, no se estiman: los seis miden 5, 9, 20, 35, 56 y 79 bytes y encajan exactamente de 0xA0FA a 0x4FB1 del cartucho. Escriben en la tabla de nombres alrededor de 0x38EA-0x390E, que es la fila del medidor.
+D 0xA1C6 0xA1E2 dibujo_de_cuatro_por_cuatro  Cuatro filas de cuatro caracteres (del 0xEB al 0xF8) en la fila 5 y la columna 14, en el formato de 0x4998 del cartucho: un dibujo hecho con caracteres en mitad de la pantalla. Lo pide 0x4B39 del cartucho.
+D 0xA1E2 0xA1FE borra_el_dibujo  El mismo dibujo pero con ceros, o sea el borrado. Lo pide 0x4BC1 del cartucho.
+D 0x9962 0x99F2 dibujos_de_la_pieza  Seis dibujos de cuatro por seis caracteres, uno por paso de la animacion. Los lee 0x894A del cartucho con (0xE9A4).
+# --- A MANO: lo que queda, contra la ROM de Nemesis entera (tools/trozo_de_rom.py) ---
+D 0x981F 0x983C rom_04812  de la ROM de Nemesis, 0x04812-0x0482F (banco 2, en el cartucho p02:8812): 29 de 29 bytes iguales; alli, tabla_8812
+D 0x9907 0x9962 rom_048F8  de la ROM de Nemesis, 0x048F8-0x04953 (banco 2, en el cartucho p02:88F8): 80 de 91 bytes iguales; alli, tabla_88F8
+D 0x99F2 0x9A6B rom_049E3  de la ROM de Nemesis, 0x049E3-0x04A5C (banco 2, en el cartucho p02:89E3): 99 de 121 bytes iguales
+D 0x9AA2 0x9ABE rom_04A93  de la ROM de Nemesis, 0x04A93-0x04AAF (banco 2, en el cartucho p02:8A93): 28 de 28 bytes iguales; alli, salida_del_disparo
+D 0x9B4B 0x9F52 rom_04B3C  de la ROM de Nemesis, 0x04B3C-0x04F43 (banco 2, en el cartucho p02:8B3C): 405 de 1031 bytes iguales; alli, tabla_8B3C, tabla_8B4C, ficha_de_la_pieza_3, tabla_del_despachador_8D61, caracteres_8E5F, caracteres_8E6B
+D 0x9F92 0xA0FA rom_00D7E  de la ROM de Nemesis, 0x00D7E-0x00EE6 (banco 0, en el cartucho p00:4D7E): 316 de 360 bytes iguales; alli, codigo_al_que_no_llega_nadie, tabla_del_medidor
+D 0xA1FE 0xA800 rom_00FEA  de la ROM de Nemesis, 0x00FEA-0x015EC (banco 0, en el cartucho p00:4FEA): 159 de 1538 bytes iguales; alli, tablas_de_4C4B, marca_del_rc740, textos_por_fase, textos, alfabeto, tabla_de_estados

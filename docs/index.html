@@ -1,0 +1,98 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konami Game Collection Vol. 3 - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Konami Game Collection Vol. 3">
+  <p class="claim">One floppy with five Konami shoot'em ups: TwinBee, Super Cobra, Sky Jaguar, Time Pilot and Nemesis, rebuilt to run in RAM and, with an SCC sound cartridge with RAM, with new music. Nemesis comes twice: whole in the sound cartridge's RAM, or without the BIOS in 64 KB of RAM, reading each stage from the disk.</p>
+  <p class="ficha">Konami - <b>(c) 1989</b> - RA008 - <b>1 disk</b> of 720 KB - <b>MSX</b> - Dump <b>705ce15c</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots here.</b> The disk's screens come from <b>running the disk itself</b> on a Z80 written for this (tools/kgc_run.py) and painting the video memory with our own code (tools/pantallas.py), and they have been compared byte for byte with openMSX's. Time Pilot's come from openMSX's video memory, painted with the same code. The music comes from running the disk's own SCC sound driver.</p>
+<nav><a href="THE-DISK.html">The disk</a><a href="THE-GAMES.html">The games</a><a href="THE-NEMESIS.html">The two Nemesis</a><a href="THE-MUSIC.html">The music</a><a href="THE-TEXTS.html">The texts</a><a href="THE-PICTURES.html">The pictures</a><span style="opacity:.35">|</span><a href="CURIOSITIES.html">Curiosities</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The disk in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>5</b><span>games on one 720 KB disk, and two Nemesis</span></div><div class="cifra"><b>26</b><span>modules that rebuild the disk byte for byte</span></div><div class="cifra"><b>287,744</b><span>bytes disassembled</span></div><div class="cifra"><b>103,633</b><span>bytes of code</span></div><div class="cifra"><b>35</b><span>tunes for the SCC cartridge, as MP3</span></div><div class="cifra"><b>34.5%</b><span>of the listing commented</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-DISK.html">The disk</a>: how it starts, the title, the menu, a protection that does not protect and the sector map.</li><li><a href="THE-GAMES.html">The games</a>: the games against their cartridges: every byte that changes and why.</li><li><a href="THE-NEMESIS.html">The two Nemesis</a>: a 128 KB MegaROM on a 64 KB MSX: in the sound cartridge's RAM, or without the BIOS, stage by stage.</li><li><a href="THE-MUSIC.html">The music</a>: the 35 SCC tunes of TwinBee, Super Cobra, Sky Jaguar and Nemesis, played by the disk's own driver.</li><li><a href="THE-TEXTS.html">The texts</a>: every new text on the disk, translated, with who writes it.</li><li><a href="THE-PICTURES.html">The pictures</a>: every new graphic on the disk with the routine that puts it on screen.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="CURIOSITIES.html">Curiosities</a>: graphics stored uncompressed, a menu that shrinks, a loop that stops halfway and what is still not known.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: rebuilding the disk, the sector map, the 26 modules and the tools.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Konami, and the disk image is not distributed.</p></footer>

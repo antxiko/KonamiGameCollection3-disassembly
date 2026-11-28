@@ -1,0 +1,123 @@
+# --- A MANO: el cargador del Nemesis del cartucho de sonido (sector 0x204). El cargador del disco lo lee en 0xC800 y salta alli; se copia a 0xD500 y sigue alli: lo que queda (la interrupcion, las lecturas de disco, el cambio de bancos) lo usa el juego mientras dura ---
+L 0xD500 copiate  (se ejecuta en 0xC800) se copia entero a 0xD500 y sigue alli
+C 0xD500 sin interrupciones
+C 0xD501 desde 0xC800...
+C 0xD504 ...a 0xD500
+C 0xD507 el sector entero (y otro de detras)
+C 0xD50C a la copia
+L 0xD50F arranca  pila en 0xD1F0, el motor SCC en la RAM, el juego en el cartucho y a Nemesis (0x401A de su banco 0)
+C 0xD50F pila bajo 0xD1F0
+C 0xD512 el motor SCC a la RAM
+C 0xD515 el juego al cartucho
+C 0xD518 al juego: la entrada de su banco 0 (detras de la tabla de 0x4000)
+L 0xD51B motor_a_ram  la RAM en las paginas 1 y 2 y el motor SCC: 0x20 sectores desde el 0x250 a 0x4000 y 0x20 desde el 0x270 a 0x8000; luego las 256 llamadas al H.TIMI del disco
+C 0xD51B RAMAD1: la RAM de la pagina 1...
+C 0xD51E ...en 0x4000
+C 0xD523 RAMAD2...
+C 0xD526 ...en 0x8000
+C 0xD52B las lecturas a 0x4000
+C 0xD52E BDOS 0x1A
+C 0xD533 desde el sector 0x250
+C 0xD536 H = 0x20 sectores (16 KB), L = unidad A
+C 0xD539 BDOS 0x2F
+C 0xD53E las lecturas a 0x8000
+C 0xD546 desde el 0x270
+C 0xD549 otros 16 KB
+C 0xD551 256 llamadas al H.TIMI del disco
+L 0xD555 juego_a_cartucho  el cartucho de sonido en las paginas 1 y 2 y, banco a banco (8 KB por la ventana de 0x8000), el juego: los bancos 0-3 desde 0x210, 0x220, 0x230 y 0x240, el 6 desde 0x2D0 y el 7 desde 0x2E0; luego los bancos 0-3 a la vista, en 0x4000-0xBFFF, como un cartucho de Konami
+C 0xD555 la ranura del cartucho (la guardo el cargador en 0xD700)
+C 0xD558 en la pagina 1...
+C 0xD55F ...y en la 2
+C 0xD564 banco 0...
+C 0xD565 ...en la ventana de 0x8000, escribible
+C 0xD568 sus 8 KB desde el sector 0x210
+C 0xD56B a 0x8000
+C 0xD56E banco 1
+C 0xD573 desde el 0x220
+C 0xD579 banco 2
+C 0xD57E desde el 0x230
+C 0xD584 banco 3
+C 0xD589 desde el 0x240
+C 0xD58F banco 6
+C 0xD594 desde el 0x2D0
+C 0xD59A banco 7
+C 0xD59F desde el 0x2E0
+C 0xD5A5 0xBFFE = 0x20: los registros de banco, sin escribir la RAM
+C 0xD5AA banco 0...
+C 0xD5AB ...en 0x4000
+C 0xD5AE banco 1 en 0x6000
+C 0xD5B2 banco 2 en 0x8000
+C 0xD5B6 banco 3 en 0xA000
+C 0xD5BA 256 llamadas al H.TIMI del disco
+L 0xD5BE lee_banco  16 sectores (8 KB) desde el sector DE a 0x8000 (la ventana del banco elegido)
+C 0xD5BE el sector
+C 0xD5BF a 0x8000
+C 0xD5C2 BDOS 0x1A
+C 0xD5C8 H = 0x10 sectores (8 KB), L = unidad A
+C 0xD5CB BDOS 0x2F
+L 0xD5D1 llama_timi_256  256 llamadas al H.TIMI del disco (copiado en 0xD703 por el cargador)
+C 0xD5D1 B = 0: 256 vueltas
+C 0xD5D4 el H.TIMI del disco
+L 0xD5DB bdos  la BDOS (0xF37D) con 0xD702 = 1 mientras dura: la interrupcion del juego no hace nada en ese rato
+C 0xD5DB 0xD702 = 1: leyendo el disco
+C 0xD5E0 la BDOS
+C 0xD5E3 guarda lo que devuelve
+C 0xD5E4 0xD702 = 0
+L 0xD5EA elige_banco  el banco A en la ventana de 0x8000 (registro 0x9000) con la RAM escribible (0xBFFE = 0x3F)
+C 0xD5EB 0xBFFE = 0x20: se puede cambiar el banco...
+C 0xD5F0 el banco...
+C 0xD5F1 ...en 0x9000 (0x8000-0x9FFF)
+C 0xD5F4 0xBFFE = 0x3F: la RAM de ese banco, escribible
+L 0xD5FA pon_error_disco  DISKVE (0xF323) apunta a 0xD70D y 0xD70D a error_disco
+C 0xD5FA DISKVE...
+C 0xD5FD ...a 0xD70D
+C 0xD600 error_disco...
+C 0xD603 ...en 0xD70D
+L 0xD607 error_disco  el error de disco: C = 1 (reintentar) salvo con el codigo 0 o 1 en C, que da 0
+C 0xD607 el codigo del error
+C 0xD608 sin el bit 0
+C 0xD60A 1: reintentar...
+C 0xD60C ...con los demas
+C 0xD60D si no, 0
+L 0xD610 interrupcion  H.KEYI del juego: si se esta leyendo el disco (0xD702) solo el H.TIMI del disco; si no, una vez (0xD701) el sonido, y si el juego acabo su paso (0xC005) sus dos rutinas de cada cuadro (0x5892 y 0x5406 del banco 0)
+C 0xD610 lee el estado del VDP
+C 0xD613 0xD702: leyendo el disco
+C 0xD617 si: solo el H.TIMI del disco
+C 0xD619 0xD701: ya dentro
+C 0xD61D si: fuera
+C 0xD620 marca: dentro
+C 0xD621 el sonido (motor SCC en la RAM)
+C 0xD624 fuera
+C 0xD628 0xD708 = 1: paso una interrupcion (lo espera la carga de fase de 0x40C1)
+C 0xD62C 0xC005: la marca del juego
+C 0xD62F su paso anterior...
+C 0xD631 ...aun no acabo
+C 0xD633 marca del juego
+C 0xD634 interrupciones abiertas
+C 0xD635 el juego: 0x5892
+C 0xD638 el juego: 0x5406
+C 0xD63B la marca a cero
+C 0xD63F lee el estado del VDP
+C 0xD642 interrupciones abiertas
+L 0xD644 interrupcion_disco  leyendo el disco: el H.TIMI del disco y fuera
+C 0xD644 el H.TIMI del disco (0xD703)
+L 0xD649 sonido  la RAM en las paginas 2 y 1, un cuadro del motor SCC (0x4003); el cartucho en la pagina 2 (sus registros SCC a la vista) y la salida al SCC (0x4000 del motor, aun en la RAM); el cartucho en la pagina 1 y los bancos que tenia el juego (0xD1F2, 0xD1F3)
+C 0xD649 sin interrupciones
+C 0xD64A RAMAD2...
+C 0xD64D ...en 0x8000
+C 0xD652 RAMAD1...
+C 0xD655 ...en 0x4000
+C 0xD65A el motor SCC, un cuadro
+C 0xD65D el cartucho...
+C 0xD660 ...en la pagina 2
+C 0xD665 la salida al SCC (el motor, en la pagina 1)
+C 0xD668 el cartucho...
+C 0xD66B ...en la pagina 1
+C 0xD670 el banco que el juego tenia en 0xA000 (0xD1F3)...
+C 0xD673 ...otra vez
+C 0xD676 y el de 0x8000 (0xD1F2)
+L 0xD67D calslt_marcado  CALSLT con 0xD701 = 1 mientras dura: la interrupcion no toca el sonido (lo usa el juego para llamar al motor de la RAM)
+C 0xD67E 0xD701 = 1
+C 0xD684 CALSLT (IY, IX)
+C 0xD687 0xD701 = 0
+D 0xD68C 0xD700 ceros  a cero hasta el final del sector (la copia sigue en 0xD700 con lo que haya: 0xD700 es la ranura del cartucho que dejo el cargador, y 0xD703 el H.TIMI del disco)

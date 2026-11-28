@@ -1,0 +1,5 @@
+disk/*.dsk
+work/
+__pycache__/
+_mkasm_chunk.bin
+.forja/

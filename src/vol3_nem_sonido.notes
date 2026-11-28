@@ -1,0 +1,192 @@
+# --- HEREDADO (hereda_notas.py) de P07, P08: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0xAC69 El byte 10: las vueltas que lleva
+L 0xAC69 repite_el_flujo  La orden 0xFE: la palabra de detras dice adonde se vuelve, y el byte 10 cuenta las vueltas dadas
+C 0xAC6E Contra las que pide la orden
+C 0xAC75 Una vuelta mas
+C 0xAC79 Y el flujo se vuelve adonde diga la palabra
+L 0xAC84 ya_ha_dado_las_vueltas  El contador a cero y el flujo sigue por detras de la orden
+C 0xAC87 Las vueltas, a cero
+C 0xAC8D El byte 0 sube uno: la nota de ahora se acaba ya
+C 0xAC93 0xC043: la mezcla de ahora
+L 0xAC93 pon_la_mezcla  Arma el registro 7 del PSG: por cada canal, si suena tono, si suena ruido, o ninguno
+C 0xAC97 Los dos bits bajos del byte 5: tono y ruido
+C 0xAC9D El numero de canal
+C 0xACA4 El bit 1: el ruido de este canal
+C 0xACAF Tres bits mas arriba estan los del ruido
+C 0xACB2 Y el bit 0: su tono
+C 0xACBC La mezcla nueva, apuntada
+C 0xACC0 El registro 7 del PSG
+L 0xACC5 apaga_ese_bit  El bit puesto a cero: ese canal suena
+L 0xACC9 enciende_ese_bit  El bit puesto a uno: ese canal calla
+C 0xACCC 0xC047: con el efecto de ruido en marcha, manda el
+C 0xACD3 0xC04C a uno: al acabar hay que devolver los registros
+C 0xACD8 Mezcla 0xB8: los tres tonos callados y el ruido en C
+C 0xACDF 0xC048: el primer cuadro del efecto
+C 0xACF1 Los tres canales callados...
+C 0xACF4 ...y el periodo 0xD6 en A y B
+L 0xACF6 pon_tono_a_y_b  Escribe los registros 0, 2, 1 y 3 del PSG: los periodos de los canales A y B.
+C 0xAD0C 0xC04A: solo con el efecto puesto
+L 0xAD0C anda_el_efecto_de_ruido  Baja las dos cuentas del efecto: la de dentro le va quitando volumen y la de fuera le cambia el registro de ruido
+C 0xAD12 La cuenta de dentro
+C 0xAD16 Un cuadro de cada dos
+C 0xAD19 0xC04B: un escalon menos de volumen
+L 0xAD24 pasa_de_paso_el_ruido  Agotada la cuenta de fuera, el efecto pasa al registro siguiente de 0xAD42; al acabarse, los canales callan
+C 0xAD25 La cuenta de fuera
+C 0xAD26 Y con ella agotada, se acabo el efecto
+C 0xAD2B Seis cuadros para el paso siguiente
+C 0xAD31 La tabla de 0xAD42: el periodo de cada paso
+C 0xAD39 Y el volumen vuelve a 0x0F
+C 0xAD46 Volumen cero
+L 0xAD46 calla_los_canales  Pone E a cero y cae en 0xAD4D, o sea deja a cero el volumen de los tres canales.
+C 0xAD48 El registro 10: el volumen de C
+C 0xAD56 0xC04C: solo si el efecto habia pisado los registros
+L 0xAD56 devuelve_los_registros  Al acabarse el efecto de ruido, los cuatro periodos y los tres volumenes vuelven a lo que tenian los canales
+C 0xAD5D Y ya no hay nada que devolver
+C 0xAD61 Los periodos guardados en las fichas
+C 0xAD97 Y la mezcla que hubiera
+C 0xAD9D El canal A: registro 1
+L 0xAD9D anda_los_tres_canales  Las tres fichas de 0x11 bytes de 0xC010, una detras de otra
+C 0xAD9F 0xC010: la primera ficha
+C 0xADA3 0xC044: la cuenta de callar
+C 0xADAE 0x60 cuadros por paso
+C 0xADB2 Seis pasos y se calla del todo
+C 0xADBA El canal que lleva el 0xA9 tiene ficha aparte
+C 0xADD0 0x11 bytes: la ficha siguiente
+C 0xADD4 El byte 2 a cero: este canal no suena
+C 0xADE2 Dos registros de PSG por canal
+C 0xADEA El byte 2: el modo
+L 0xADEA anda_un_canal  El interprete de un canal: saca el siguiente mando del flujo que apunta (IX+3, IX+4). 0xFE y los codigos por encima son ordenes; los de abajo, nota y duracion.
+C 0xADED Con el bit 7 puesto, el canal va por otro lado
+C 0xADF2 El byte 0: los cuadros que le quedan a la nota
+C 0xADF6 Los bytes 3 y 4: por donde va el flujo
+C 0xADFC El byte de mando del canal.
+C 0xADFD 0xFE es la orden que salta al principio del banco.
+C 0xAE02 Y por encima de 0xFE, el canal se calla
+C 0xAE08 El bit 7 del modo
+C 0xAE0E Los mandos 0x2x son los interruptores
+C 0xAE15 El byte 5: tono, ruido y envolvente
+C 0xAE1A Y el byte 1: la duracion
+C 0xAE21 El 0x20 pelado no lleva nada detras
+C 0xAE2A El bit 3 del byte 5: lleva envolvente
+C 0xAE40 El mando 0x1x: el periodo del ruido
+C 0xAE48 Su nibble bajo, por dos
+C 0xAE52 El nibble alto: la nota
+C 0xAE56 Y el bajo, con el byte de detras: el periodo
+L 0xAE5A pon_la_nota  Escribe el periodo en los dos registros del canal y arranca la cuenta de la nota
+C 0xAE62 El nibble alto, abajo: el volumen
+C 0xAE6A (IX+1) es la duracion, y se recarga en (IX+0), que es la cuenta atras.
+C 0xAE6F El byte 2 a cero: el canal no suena
+L 0xAE6F calla_este_canal  El byte 2 a cero, sin dibujo y sin interruptores
+L 0xAE7C baja_un_escalon_mas  Un escalon de mas en la caida
+C 0xAE7F El byte 8: el volumen de ahora
+L 0xAE7F baja_el_volumen  El byte 8 baja de uno en uno hasta cero
+C 0xAE83 Por debajo de cero ya no
+C 0xAE88 La mezcla, por si ha cambiado
+L 0xAE88 escribe_volumen_y_mezcla  La mezcla, y el volumen del canal -o la envolvente, si la lleva-
+C 0xAE8B El registro de volumen de este canal: 8, 9 o 10
+C 0xAE90 El bit 3 del byte 5: lleva envolvente
+C 0xAE97 El registro 13: la forma de la envolvente
+C 0xAEA4 Los cuadros que le quedan a la nota
+L 0xAEA4 anda_el_canal_de_melodia  Con el bit 7 del modo puesto, la nota ademas se va apagando sola: el byte 9 dice cuando empieza a caer
+C 0xAEA7 Agotada, al mando siguiente
+C 0xAEAA El byte 9: cuando empieza a caer
+C 0xAEB6 El byte 14: el suelo de la caida
+C 0xAEBE El mando 0xDx: la unidad de tiempo
+L 0xAEBE lee_el_mando_de_melodia  Los mandos 0xDx, 0xFx y 0xEx ajustan tiempo, volumen, envolvente y octava; el ultimo nibble es la nota
+C 0xAEC8 El byte 11: lo que dura una figura
+C 0xAECD El mando 0xFx: el volumen
+C 0xAED5 El byte 7: el volumen de partida
+C 0xAEDA Y el byte de detras trae los dos tiempos
+C 0xAEE0 El nibble alto, al byte 13...
+C 0xAEE4 ...y el bajo, al 14
+C 0xAEEB El mando 0xEx: sostenido u octava
+C 0xAEF1 El bit 3: sostenido
+C 0xAEF5 El byte 12: medio tono mas
+C 0xAEFB Y si no, el byte 6: el salto de octava
+C 0xAF00 El nibble bajo: cuantas figuras dura
+C 0xAF08 La unidad de tiempo, sumada tantas veces
+C 0xAF0D El byte 1: lo que dura la nota
+C 0xAF14 El nibble alto: la nota
+C 0xAF1B La nota 0x0C es el silencio
+C 0xAF22 0xC044: callando, el volumen baja de golpe
+C 0xAF32 El byte 8: el volumen de ahora
+C 0xAF39 El byte 0: la cuenta atras de la nota
+C 0xAF3C Y el byte 9: cuando empieza a caer
+C 0xAF44 La tabla de 0xAF87: el periodo de las doce notas
+C 0xAF4F El byte 6: cada octava, el periodo por dos
+C 0xAF59 El byte 12: el sostenido sube uno el periodo
+C 0xAF60 El registro alto del canal...
+C 0xAF71 El bit 7 del modo: en melodia, se sigue por otro lado
+C 0xAF78 El byte 5 a dos: solo tono
+L 0xAF7F guarda_el_puntero  Deja en (IX+3, IX+4) por donde se ha quedado el flujo del canal.
+B 0xAC69 UN CANAL ES UNA FICHA DE 0x11 BYTES Y UN FLUJO DE MANDOS
+B 0xAC69 de 0x11 bytes cada una: el byte 0 es la cuenta atras de la nota que
+B 0xAC69 suena, el 1 lo que dura, el 2 el modo, los 3 y 4 por donde va su flujo
+B 0xAC69 de mandos, el 5 los interruptores -tono, ruido y envolvente-, el 6 el
+B 0xAC69 salto de octava, del 7 al 9 el volumen y su caida, el 0x0B la unidad de
+B 0xAC69 tiempo, el 0x0C el sostenido, el 0x0D y el 0x0E los tiempos de la
+B 0xAC69 envolvente, y el 0x0F y el 0x10 el ultimo periodo escrito. Todo lo que
+B 0xAC69 suena sale de leer esos flujos byte a byte.
+D 0xAD42 0xAD46 registros_del_ruido  Cuatro bytes que 0xAD31 indexa con `ld hl,0xAD42 / add hl,de / ld e,(hl)`: el valor que se le pasa al PSG en cada paso del efecto.
+F 0xAD42 4
+F 0xAF87 10
+# --- A MANO: lo que queda, contra la ROM de Nemesis entera (tools/trozo_de_rom.py) ---
+D 0xAF87 0xBC00 rom_0F779  de la ROM de Nemesis, 0x0F779-0x103F2 (banco 7, en el cartucho p07:9779): 1502 de 3193 bytes iguales; alli, datos_de_sonido, sonido_continuacion, relleno
+# --- A MANO: la peticion y el WRTPSG del motor de sonido del Nemesis del disco (leidos): el motor del banco 7 del cartucho, en 0xAC00 de la RAM y sin la BIOS ---
+L 0xAC00 pide_sonido  pedir el sonido A (jp 0xAC00 del juego): guarda los registros, reparte y abre las interrupciones
+C 0xAC00 sin interrupciones
+C 0xAC01 guarda HL, DE, BC y AF
+C 0xAC05 el trabajo
+C 0xAC08 los saca
+C 0xAC0C interrupciones abiertas
+L 0xAC0E reparte_sonido  segun el numero (sin el bit 7): menos de 0x16, un canal (el de 0xC034); de 0x16 a 0x25, dos desde 0xC012 (y 0xC044 a cero); de 0x26 en adelante, tres; si el que suena pesa mas (sus 7 bits), no entra; la direccion de sus ordenes, de la tabla de 0xAF91
+C 0xAC0E C = el numero entero
+C 0xAC0F sin el bit 7
+C 0xAC11 dos canales
+C 0xAC13 desde el canal 0xC012
+C 0xAC16 menos de 0x16...
+C 0xAC18 ...un canal
+C 0xAC1A 0xC044 a cero
+C 0xAC1E el numero
+C 0xAC21 de 0x26 en adelante...
+C 0xAC23 ...no: dos
+C 0xAC25 tres canales
+L 0xAC28 un_canal  un canal, el de 0xC034
+C 0xAC28 HL = 0xC034
+C 0xAC2A uno
+L 0xAC2B mira_peso  el que suena en el canal...
+C 0xAC2B lo que suena
+C 0xAC2C su peso, 7 bits
+C 0xAC2F el nuevo
+C 0xAC32 contra el que suena...
+C 0xAC33 ...pesa menos: nada
+C 0xAC34 2 bytes por sonido
+C 0xAC35 la tabla de los sonidos
+C 0xAC3D HL = +0 del canal
+L 0xAC3F monta_canal  los bytes de arranque de cada canal: cuenta 1, el sonido y la direccion de sus ordenes; +10 a cero
+C 0xAC3F +0: cuenta 1
+C 0xAC43 +2: el sonido
+C 0xAC45 +3 y +4: la direccion de sus ordenes
+C 0xAC4B +10...
+L 0xAC52 monta_canal_b  ...a cero (las vueltas) y al canal siguiente (+0x11)
+C 0xAC52 cero
+C 0xAC54 el canal siguiente
+C 0xAC5B la entrada siguiente
+C 0xAC5C los canales del sonido
+L 0xAC5F wrtpsg  el registro A del PSG con E, por los puertos 0xA0 y 0xA1 (WRTPSG, sin la BIOS)
+C 0xAC5F sin interrupciones
+C 0xAC60 el registro
+C 0xAC63 el valor
+C 0xAC64 al PSG
+C 0xACF7 registro 0
+C 0xACFB registro 2
+C 0xAD04 registro 1
+C 0xAD65 al PSG
+C 0xAD6B al PSG
+C 0xAD73 al PSG
+C 0xAD79 al PSG
+C 0xAD7C el mezclador guardado
+C 0xAE30 el periodo de la envolvente, bajo...
+C 0xAE32 ...registro 12
+C 0xAE38 y el alto...
+C 0xAE3A ...registro 11

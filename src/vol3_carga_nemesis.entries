@@ -1,0 +1,6 @@
+# a mano: lo que llama el Nemesis del cartucho (su banco 0) ya en marcha
+0xD5FA   # pon_error_disco (call 0xD5FA de 0x403F del banco 0)
+0xD607   # error_disco: DISKVE -> 0xD70D -> aqui
+0xD610   # interrupcion: H.KEYI = jp 0xD610 (0x401D del banco 0)
+0xD67D   # calslt_marcado (call 0xD67D de 0x4AB7, 0x4AFB y 0x4BAC del banco 0)
+# las cargas de los bancos 4 y 5 por fase (0x408A, 0x40A0, 0x40C1 del banco 0) llaman a 0xD5EA, 0xD5BE y 0xD5D1

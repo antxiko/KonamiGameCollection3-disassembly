@@ -1,0 +1,9 @@
+# codigo en el cartucho, llevado por los bytes casados de alrededor (tools/hereda_tramos.py)
+0x414E   # en el cartucho, 0x417B
+0x4864   # en el cartucho, 0x43C1
+0x4960   # en el cartucho, 0x4204
+0x4C15   # en el cartucho, 0x5389
+0x4CCD   # en el cartucho, 0x5441
+0x4F3D   # en el cartucho, 0x56B1
+# a mano: OBJETO_TIPO_1 del cartucho (0x5390), detras del `jr` de OBJETO_TIPO_0 (su puntero no se lleva)
+0x4C1C

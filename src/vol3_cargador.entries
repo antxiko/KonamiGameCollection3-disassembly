@@ -1,0 +1,5 @@
+# a mano (las mismas que en el Vol. 2, en sus direcciones de este cargador)
+!tabla 0xC1A9   # call 0xC1A9 = salto por la tabla que sigue al call (indice en A)
+!tabla_n 0xC7F4 5   # la tabla de los 5 juegos (indice en 0xD540)
+0xC1BE   # rutina de error de disco del arranque: 0xF323 (DISKVE) -> 0xD553 -> aqui
+!ajeno 0xC4CD   # jp 0xC800: al gancho del juego, leido del disco encima de esta zona del cargador (otro modulo)

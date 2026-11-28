@@ -1,0 +1,148 @@
+# --- HEREDADO (hereda_notas.py) de NEMESIS, DISCO: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x9832 paso_del_jefe  En el paso 0 calcula cuanto dura y cada cuantos cuadros suelta pieza, todo desde la dificultad
+C 0x983B La dificultad mas 0x14...
+C 0x9841 ...por 0x1E: los cuadros que dura el jefe
+C 0x9849 Y 0x3C menos dos veces la dificultad: los cuadros entre pieza y pieza
+C 0x984C Los cuadros entre pieza y pieza
+C 0x9858 0xC158 a cero
+C 0x9866 0xC153: los cuadros que le quedan al jefe
+L 0x9866 suelta_una_pieza  Baja la cuenta larga y, cada tantos cuadros, busca hueco entre las ocho ranuras y monta una pieza
+C 0x9872 0xC156: los cuadros hasta la pieza siguiente
+C 0x987B Ocho ranuras
+C 0x9887 Los once bytes de 0x98AE
+L 0x9887 monta_la_ficha_de_la_pieza  Copia los once bytes de 0x98AE y le pone la Y que diga la tabla de 0x98B9
+C 0x9891 0xC159: cual de las cuatro alturas
+C 0x9896 La tabla de 0x98B9: las cuatro alturas
+C 0x989E Ocho bytes mas de ficha
+C 0x98A2 Ocho bytes mas de ficha
+C 0x98A5 Ocho bytes mas
+C 0x98BD Ocho ranuras de pieza
+L 0x98BD mira_si_se_acabo_el_jefe  Cuando no queda ninguna pieza viva ni ninguna explosion, el jefe se da por muerto
+C 0x98CA 0xC158: la altura de la vez anterior
+L 0x98CA elige_altura_de_la_pieza  El registro R elige una de las cuatro alturas, saltandose la de la vez anterior y las que ya tengan dos piezas
+C 0x98CE Cuatro intentos
+C 0x98D0 El registro R: una de las cuatro alturas
+C 0x98D5 La misma que la anterior, no
+C 0x98D8 0xC15B: cuantas piezas hay ya en esa altura
+C 0x98DE Dos por altura como mucho
+C 0x98E2 Se apunta la altura elegida
+C 0x98E9 Se apunta la altura elegida
+C 0x98F8 Ocho ranuras
+L 0x98F8 corre_las_ocho_piezas  Las ocho ranuras de 0xC780
+C 0x9904 Dieciseis bytes: la siguiente
+C 0x9907 Dieciseis bytes: la siguiente
+C 0x9909 0xC159 cuenta las ranuras
+L 0x9911 paso_de_una_pieza  Segun el byte 1: entrando, andando, o ya dentro; el byte 14 en 4 la manda por otro camino
+C 0x9919 El paso 1 es el de andar
+C 0x9920 Y el 0: entrando por el borde
+C 0x9923 Hasta pasar la X 0xE1, sigue entrando
+L 0x9926 paso_siguiente_de_la_pieza  El byte 1 sube
+L 0x992A anda_la_pieza  Baja el contador del byte 10; al agotarse, apaga el dibujo y pasa al paso siguiente
+C 0x9937 Se mueve, se acerca y dispara
+C 0x993D El byte 14 en 4 lleva otro motor
+C 0x993F El byte 14 en 4 lleva otro motor
+C 0x9941 Se mueve y dispara
+C 0x9959 El byte 14 dice de que altura era
+L 0x9959 libera_la_altura  La pieza se apaga y su altura vuelve a quedar libre en 0xC15B
+C 0x9967 Uno de cada ocho cuadros
+L 0x9967 persigue_la_fila_de_la_nave  Cada ocho cuadros se acerca a la FILA de la nave, sin salirse de la banda que le toca por altura; a menos de 0x11 se queda quieta
+C 0x996D 0xC204, la fila de la nave, menos la suya
+C 0x9976 A menos de 0x11 ya esta a su altura
+C 0x997F Dos puntos hacia abajo
+C 0x9989 La tabla de 0x99B3: el suelo de su banda
+C 0x998C El byte 14 dice en que banda va
+C 0x998D Con tope
+C 0x9998 O dos puntos hacia arriba
+C 0x99A2 Y la de 0x99B7: el techo de su banda
+C 0x99A5 El techo de su banda
+C 0x99A6 Con tope
+C 0x99BB Uno de cada cuatro cuadros
+L 0x99BB persigue_la_columna_de_la_nave  Cada cuatro cuadros se acerca a la COLUMNA de la nave; el margen sale de la dificultad, y al salirse por la izquierda la pieza se va
+C 0x99C2 La dificultad por cuatro, restada de 0x60: cuanto se queda por delante
+C 0x99C5 La columna de la pieza, menos ese margen
+C 0x99C6 0xC206 es la columna de la nave
+C 0x99DD A menos de 0x11 ya esta en su columna
+C 0x99E6 Dos puntos a la derecha
+C 0x99EC Con tope en la columna 0xF0
+C 0x99F4 O dos a la izquierda, y al salirse por ese borde la pieza se va
+C 0x99FE Uno de cada dos cuadros
+L 0x99FE persigue_deprisa_la_fila  Igual pero cada dos cuadros y de cuatro en cuatro puntos, entre las filas 0x00 y 0x90
+C 0x9A02 La fila de la nave
+C 0x9A03 0xC204: la fila de la nave
+C 0x9A15 Cuatro puntos hacia abajo
+C 0x9A1C Con tope en la fila 0x90
+C 0x9A24 O cuatro hacia arriba, con tope en la fila 0
+C 0x9A33 Uno de cada dos cuadros
+L 0x9A33 persigue_deprisa_la_columna  Cada dos cuadros se acerca a la columna de la nave de cuatro en cuatro, quedandose 0x40 por delante
+C 0x9A3B 0x40 por delante de la nave
+C 0x9A4A A menos de 0x11 ya esta en su columna
+C 0x9A53 Cuatro puntos a la derecha
+C 0x9A61 O cuatro a la izquierda, y al salirse se va
+C 0x9A6B El byte bajo...
+L 0x9A6B suma_de_a_la_fila  Suma DE a la palabra de 16 bits de (IX+2, IX+3): la fila de la pieza, con su parte decimal.
+C 0x9A72 ...y el alto con el acarreo
+L 0x9A7A corre_la_pieza_un_punto  Entra a 0x9A7D con DE = 0x0100: un punto a la izquierda.
+C 0x9A7D El byte bajo...
+L 0x9A7D resta_de_a_la_columna  Resta DE a la palabra de 16 bits de (IX+4, IX+5): la columna de la pieza, con su parte decimal.
+C 0x9A84 ...y el alto con el acarreo
+L 0x9A8C la_pieza_dispara  Cada tantos cuadros -menos cuantos mas dificil- suelta tres disparos del tipo 0x0B, si caben en la pantalla
+C 0x9A8F El byte 7 es el paso del disparo
+C 0x9A99 Con diez objetos o mas en pantalla no dispara
+C 0x9AA0 Diez cuadros de aviso
+L 0x9AA8 paso_siguiente_del_disparo  El byte 7 sube
+C 0x9AAC Los diez cuadros, y entonces dispara
+C 0x9AB9 Y otros diez para volver al dibujo de siempre
+C 0x9AC4 0x22 menos dos veces la dificultad: los cuadros hasta la tanda siguiente
+C 0x9AD0 Tres
+L 0x9AD0 suelta_tres_disparos  Tres del tipo 0x0B, uno detras de otro
+C 0x9ADF Ocho a la derecha
+L 0x9ADF suelta_uno  Sale ocho a la derecha y ocho por encima de la pieza
+C 0x9AE5 Y ocho por encima
+C 0x9AEE Tipo 0x0B
+B 0x5FAA SACAR UN OBJETO NUEVO A LA PANTALLA
+B 0x5FAA Esta es la rutina mas llamada del banco: la usan todos los motores de
+B 0x5FAA enemigo para soltar un disparo, una explosion o un enemigo nuevo. Se le
+B 0x5FAA entra con A = el tipo, DE = donde va y C = un ajuste, y ella busca una
+B 0x5FAA ranura libre en la tabla de objetos, la rellena con la ficha que le toca
+B 0x5FAA Tres tipos se salen de lo normal: el 0x1E necesita TRES ranuras seguidas
+D 0x98AE 0x98B9 ficha_de_la_pieza  Los once bytes de arranque de una pieza del jefe, que 0x9887 copia tal cual a la ranura libre.
+F 0x98AE 11
+D 0x98B9 0x98BD alturas_de_la_pieza  Las cuatro alturas por las que puede salir una pieza del jefe: 0x08, 0x34, 0x60 y 0x8C. Las lee 0x9896 con (0xC159).
+F 0x98B9 4
+D 0x99B3 0x99B7 suelo_de_la_banda  Hasta que fila puede bajar la pieza, una por banda: 0x0B, 0x37, 0x63 y 0x8F. Los lee 0x9989. Con los cuatro techos de 0x99B7 salen cuatro carriles de once puntos separados 0x2C.
+F 0x99B3 4
+D 0x99B7 0x99BB techo_de_la_banda  Los cuatro techos: 0x00, 0x2C, 0x58 y 0x84. Los lee 0x99A2.
+F 0x99B7 4
+# --- HEREDADO (hereda_notas.py) de NEMESIS: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x9800 Un paso y su dibujo
+L 0x9800 corre_y_dibuja_el_jefe  Un paso del jefe y su dibujo
+L 0x9806 corre_y_dibuja_el_jefe_2  Lo mismo con la otra pareja de rutinas
+L 0x980C arranca_o_acaba_el_jefe  En el paso 0 monta la primera pieza, y a partir de ahi espera a que 0xC780 se apague
+C 0x9815 Monta la ficha de la pieza
+C 0x9818 Tipo 4
+C 0x981F 0xF0 en la Y
+C 0x9823 Y 0x3C cuadros
+C 0x982C Con 0xC780 a cero, el jefe se acabo
+L 0x98F3 corre_una_pieza  Una sola
+L 0x9AF8 dibuja_una_pieza_sola  
+C 0x9AFE Ocho ranuras
+L 0x9AFE dibuja_las_ocho_piezas  Las ocho ranuras de 0xC780
+C 0x9B09 Dieciseis bytes: la siguiente
+C 0x9B0C El bit 0 del byte 1
+C 0x9B0D Con el primer byte a cero, no hay pieza
+L 0x9B11 dibuja_la_pieza  Cuatro por cuatro caracteres, con uno de los dos dibujos de 0x9B29 y 0x9B39 segun el byte 1
+C 0x9B1A El byte 1 elige entre los dos dibujos
+C 0x9B23 Cuatro por cuatro caracteres
+D 0x9B29 0x9B39 caracteres_86F1  Dieciseis caracteres que lee 0x9B1A.
+F 0x9B29 4
+F 0x9B39 4
+
+# --- bloques de datos del cartucho, por sus bytes (hereda_datos.py) ---
+D 0x9B29 0x9B39 caracteres_86F1  Dieciseis caracteres que lee 0x86E2 del cartucho.
+D 0x9B39 0x9B49 caracteres_8701  Dieciseis caracteres que lee 0x86E7 del cartucho.
+D 0x9B6D 0x9B75 tabla_ADDD  Ocho bytes que lee 0xADC8 del cartucho.
+D 0x9B93 0x9B97 tabla_AE03  Cuatro bytes (0xDC, 0xE0, 0xE4, 0xE8) que lee 0xADE8 del cartucho.
+# --- A MANO: lo que queda, contra la ROM de Nemesis entera (tools/trozo_de_rom.py) ---
+D 0x9B49 0x9B6D sin_rom_9B49  36 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
+D 0x9B75 0x9B93 sin_rom_9B75  30 bytes que no salen de la ROM de Nemesis (ni un trozo de 16 bytes en comun)
+D 0x9B97 0xA000 ceros  a cero (1129 bytes)

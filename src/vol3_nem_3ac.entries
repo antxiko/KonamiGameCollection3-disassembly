@@ -1,0 +1,5 @@
+# a mano
+!tabla 0x400D   # la despachadora del Nemesis del disco (pop hl / add a,a / ... / jp (hl)): tras cada call, su tabla
+0x9800   # la entrada de la fase (call 0x9800 del juego)
+0x98DA   # codigo: la misma forma que 0xAEDF del cartucho (siembra por forma)
+0x98EE   # codigo: la misma forma que 0xAEF3 del cartucho (siembra por forma)

@@ -1,0 +1,3 @@
+# a mano
+!tabla 0x400D   # la despachadora del Nemesis del disco (pop hl / add a,a / ... / jp (hl)): tras cada call, su tabla
+0x9800   # la entrada de la fase (call 0x9800 del juego)

@@ -1,0 +1,3 @@
+# a mano
+0xC01E   # entrada del sector de arranque (la llama el Disk BASIC dos veces: con el acarreo a 0 y a 1)
+!ajeno 0xC069   # jp 0xC100: al cargador que se acaba de leer (otro modulo)

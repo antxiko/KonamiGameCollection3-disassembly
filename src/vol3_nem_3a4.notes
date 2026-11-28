@@ -1,0 +1,96 @@
+# --- HEREDADO (hereda_notas.py) de NEMESIS, DISCO: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+L 0x9800 paso_del_jefe_de_la_fase_5  Espera a que se vacien las doce ranuras, deja 0x40 cuadros y arranca el jefe de esa fase
+C 0x9809 Las doce ranuras de 0xC300
+C 0x9817 0x40 cuadros
+C 0x9822 Pasada la distancia 0xFF, arranca en el paso 2
+C 0x9825 La distancia 0xFF
+C 0x9843 0xC117: el jefe ya esta en marcha
+C 0x9848 Hasta que las dos casillas no esten a cero, sigue
+C 0x984B Y 0xC7C0
+L 0x9852 acaba_el_jefe_de_la_fase_5  0xC150 a uno
+L 0x9858 arranca_o_avanza  Pasada la distancia 0x1A0 se enciende 0xC117; si no, cada 0xC0 cuadros avanza el guion de 0xC116
+C 0x985B La distancia 0x1A0
+C 0x9869 0xC153: los cuadros que faltan
+C 0x986E Otros 0xC0
+C 0x9875 Dieciseis pasos en redondo
+C 0x987D Aqui llega HL desde el banco 1
+C 0x9880 El byte se guarda en el C alternativo
+C 0x9882 0xC790 y 0xC7C0: si el jefe ya esta montado, no se vuelve a montar
+C 0x988F Diez bytes de 0x98CD a la ficha
+C 0x989D El bit 0 de C: la primera pieza
+C 0x98AB Y el bit 1: la segunda
+C 0x98B7 Doce bytes de ficha
+L 0x98EF corre_los_cinco_de_e7a0  Las cinco ranuras de 0xC7A0; solo las del tipo 4 hacen algo
+C 0x98F3 Cinco ranuras
+C 0x98F9 El tipo 4
+C 0x98FF Dieciseis bytes: la ranura siguiente
+L 0x9907 dispara_la_pieza  Cada tantos cuadros -menos cuantos mas dificil- suelta un disparo desde donde diga la tabla de 0x992C
+C 0x990B 0x1B menos la dificultad, partido por dos: los cuadros entre disparos
+C 0x9919 La tabla de 0x992C: de donde le sale el disparo a cada dibujo
+C 0x9929 Y el banco 1 lo monta
+L 0x997C corre_las_seis_piezas  Las seis ranuras de 0xC790: cada una con su motor segun el tipo
+C 0x9980 Seis ranuras
+C 0x9987 Dieciseis bytes: la ranura siguiente
+L 0x998F paso_de_la_pieza  Los tipos 3 y mas: el 3 se retira, y los demas giran hacia el dibujo que les toca
+C 0x9992 Por debajo del tipo 3 no hace nada
+C 0x9995 El tipo 3 se retira
+C 0x999B El registro R: de cinco a ocho cuadros por paso
+C 0x99A6 El byte 10 es el dibujo de ahora y el 11 el que quiere alcanzar
+C 0x99B1 Un paso hacia el, arriba o abajo
+C 0x99B5 La rampa de 0x9A29: el dibujo de verdad
+L 0x99C0 retira_la_pieza  Se va subiendo y apartandose de la nave, cambiando de dibujo, hasta salir por arriba
+C 0x99C3 El bit 4 del contador: alterna el dibujo
+C 0x99CF Del paso 2 en adelante, sin alternar
+C 0x99DE Diez cuadros por paso
+C 0x99E5 Ocho puntos mas arriba
+C 0x99E7 Por encima de la Y 0x10 se acaba
+C 0x99F4 0xC204: hacia donde esta la nave
+C 0x99FA El byte 32 dice hasta donde puede irse
+C 0x9A04 Ocho a la derecha
+C 0x9A06 Ocho a la derecha
+C 0x9A07 Con tope por la derecha
+C 0x9A15 U ocho a la izquierda
+C 0x9A17 El byte 16: hasta donde llega
+C 0x9A18 Con tope
+L 0x9A1E apaga_la_pieza  La ranura y sus dos marcas, a cero
+L 0x9A51 apunta_las_dos_torretas  Las dos piezas de 0xC790 y 0xC7C0 miran hacia la nave: el angulo elige el dibujo de la torreta
+L 0x9A5C apunta_una_torreta  Mide hacia donde esta la nave y, con el angulo, saca de la tabla el dibujo que le toca a cada torreta
+C 0x9A61 La posicion de la pieza
+C 0x9A67 El banco 1 mide el angulo hasta la nave
+C 0x9A6D El byte 32: la segunda torreta
+C 0x9A72 El bit 6 del dibujo: si esta girada, no apunta
+C 0x9A78 La tabla de 0x9ACC
+C 0x9A7B El dibujo de la torreta
+C 0x9A7E Se guarda el dibujo
+L 0x9A8A apunta_la_otra  Lo mismo para la torreta del byte 16, con la tabla de 0x9AEC
+C 0x9A95 La tabla de 0x9AEC
+L 0x9AA7 esta_en_angulo  Por encima de la Y 0x40, y con el dibujo entre 0x0A y 0x1E, la torreta puede apuntar
+C 0x9AAA Por encima de la Y 0x40 no
+C 0x9AB4 0xCC18: el angulo hasta la nave
+L 0x9AB4 dibujo_del_angulo  El angulo de 0xCC18 partido por ocho indexa la tabla, y el registro R le suma un pellizco de menos uno a uno
+C 0x9AB7 Partido por ocho: treinta y dos pasos
+C 0x9ABF El registro R otra vez: menos uno, cero o uno de temblor
+C 0x9AC1 La tabla, indexada por el angulo
+B 0x987D EL BANCO DE LOS JEFES Y DE LOS CHOQUES CON EL MAPA
+B 0x987D En este banco viven los motores de los jefes de fase, la rutina que dice
+B 0x987D si un punto choca con el mapa, y buena parte del dibujado. Empieza de una
+B 0x987D forma rara: la primera instruccion NO esta entera aqui, sino que sus dos
+B 0x987D primeros bytes son los ultimos del banco 1.
+D 0x992C 0x997C tabla_80B0  Ochenta bytes que lee 0x9919.
+F 0x992C 16
+D 0x9A29 0x9A51 rampa_81AD  Cuarenta bytes que lee 0x99B5: una cuesta abajo (0x27, 0x26, 0x25, ...) y detras una cuesta arriba.
+F 0x9A29 16
+D 0x9ACC 0x9AEC dibujos_de_la_torreta_A  Treinta y dos dibujos, uno por cada octavo de angulo: los que ensena la torreta de 0xC7C0 segun hacia donde apunte. Los lee 0x9A78.
+F 0x9ACC 16
+F 0x9AEC 16
+# --- HEREDADO (hereda_notas.py) de NEMESIS: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+
+# --- bloques de datos del cartucho, por sus bytes (hereda_datos.py) ---
+D 0x98BD 0x98EF tabla_8041  Cincuenta bytes a los que apunta el `ld hl,0x98BD` de la instruccion partida: es lo primero que el codigo carga al entrar en este banco.
+D 0x9BCB 0x9BF3 desplazamiento_de_la_torreta  Cuarenta bytes, uno por dibujo: cuanto se corre en Y la torreta respecto al centro de la pieza. Los leen 0x8339 del cartucho y 0x8365 del cartucho.
+D 0x9A33 0x9A37 tabla_A933  Cuatro bytes (0, 1, 2, 3) que lee 0xA92D del cartucho.
+D 0x9CC5 0x9CCB tabla_AED9  Seis bytes que lee 0xAED3 del cartucho.
+# --- A MANO: lo que queda, contra la ROM de Nemesis entera (tools/trozo_de_rom.py) ---
+D 0x9AEC 0x9BCB rom_04270  de la ROM de Nemesis, 0x04270-0x0434F (banco 2, en el cartucho p02:8270): 50 de 223 bytes iguales; alli, dibujos_de_la_torreta_B
+D 0x9BF3 0x9CC5 rom_06E07  de la ROM de Nemesis, 0x06E07-0x06ED9 (banco 3, en el cartucho p03:AE07): 159 de 210 bytes iguales; alli, tabla_del_despachador_AE26
+D 0x9CCB 0xA800 rom_14AA6  de la ROM de Nemesis, 0x14AA6-0x155DB (banco 10, en el cartucho p10:AAA6): 1065 de 2869 bytes iguales; alli, tabla_AAA6, datos_AAB0, relleno
